@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+:root {
+  --bg-app: #f5f6fb;
+  --bg-surface: #ffffff;
+  --bg-muted: #eceef7;
+  --border-soft: #e4e7f2;
+  --text-primary: #223060;
+  --text-secondary: #6f7896;
+
+  /* Paleta pastel inspirada na referência do Perfil */
+  --pastel-indigo: #5b67a2;
+  --pastel-indigo-soft: #e8ebf8;
+  --pastel-peach: #f4b66d;
+  --pastel-peach-soft: #fdf1e2;
+  --pastel-coral: #f49b8e;
+  --pastel-coral-soft: #fdece9;
+  --pastel-navy: #1f2d5c;
+  --pastel-mint-soft: #e6f6ee;
+
+  /* Badges e avaliações */
+  --badge-read: #34b37e;
+  --badge-abandoned: #8e95ab;
+  --star-gold: #f5b942;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+}
+
+.safe-top {
+  padding-top: max(env(safe-area-inset-top), 0.75rem);
+}
+
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+}
+
+/* Scrollbar discreta para chips horizontais */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
