@@ -28,16 +28,6 @@ export default function LoginPage() {
         <div className="rounded-[28px] bg-white p-6 shadow-[0_12px_36px_rgba(34,48,96,0.06)] border border-[var(--border-soft)]">
           <LoginForm />
         </div>
-
-        {/* Ilustração sutil do gatinho leitor no rodapé */}
-        <div className="mt-7 flex flex-col items-center opacity-70">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/icons/cat-512.png"
-            alt="Gatinho leitor"
-            className="w-12 h-12 object-contain mix-blend-multiply"
-          />
-        </div>
       </div>
     </main>
   );
