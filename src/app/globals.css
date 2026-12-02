@@ -50,3 +50,59 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Animações suaves da Splash Screen */
+@keyframes lumi-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes lumi-glow {
+  0%,
+  100% {
+    transform: scale(0.95);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 0.95;
+  }
+}
+
+@keyframes lumi-dot {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0) scale(0.85);
+    opacity: 0.45;
+  }
+  40% {
+    transform: translateY(-5px) scale(1.1);
+    opacity: 1;
+  }
+}
+
+.animate-lumi-float {
+  animation: lumi-float 2.6s ease-in-out infinite;
+}
+
+.animate-lumi-glow {
+  animation: lumi-glow 2.4s ease-in-out infinite;
+}
+
+.animate-lumi-dot {
+  animation: lumi-dot 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-lumi-float,
+  .animate-lumi-glow,
+  .animate-lumi-dot {
+    animation: none;
+  }
+}

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, Loader2, Sparkles } from "lucide-react";
+import { LumiSplash } from "@/components/ui/LumiSplash";
 import { createClient } from "@/lib/supabase/client";
 import { usernameToEmail } from "@/lib/utils";
 
@@ -12,6 +13,7 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -34,16 +36,21 @@ export function LoginForm() {
 
       if (authError) {
         setError("Usuário ou senha incorretos. Tente novamente.");
+        setLoading(false);
         return;
       }
 
+      setRedirecting(true);
       router.push("/estante");
       router.refresh();
     } catch {
       setError("Não foi possível conectar ao servidor. Verifique sua conexão.");
-    } finally {
       setLoading(false);
     }
+  }
+
+  if (redirecting) {
+    return <LumiSplash variant="fullscreen" message="Abrindo sua estante..." />;
   }
 
   return (

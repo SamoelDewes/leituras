@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { AppSplashGate } from "@/components/layout/AppSplashGate";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -49,6 +50,7 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className={plusJakarta.variable}>
       <body className="font-sans antialiased bg-[var(--bg-app)] text-[var(--text-primary)] min-h-dvh">
+        <AppSplashGate />
         {children}
       </body>
     </html>
