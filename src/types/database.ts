@@ -88,3 +88,25 @@ export interface ReadingSession {
     cover_url: string | null;
   } | null;
 }
+
+export interface PushSubscriptionRecord {
+  id: string;
+  user_id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  user_agent: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface NotificationPreferences {
+  user_id: string;
+  reminder_enabled: boolean;
+  reminder_time: string; // HH:MM:SS
+  timezone: string;
+  only_if_not_read_today: boolean;
+  last_reminded_date: string | null;
+  created_at: string;
+  updated_at: string;
+}

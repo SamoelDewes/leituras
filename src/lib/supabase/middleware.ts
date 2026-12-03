@@ -46,13 +46,18 @@ export async function updateSession(request: NextRequest) {
     pathname.startsWith("/icons") ||
     pathname.startsWith("/brand") ||
     pathname === "/manifest.webmanifest" ||
-    pathname === "/favicon.ico";
+    pathname === "/sw.js" ||
+    pathname === "/favicon.ico" ||
+    pathname === "/api/push/daily-reminder";
 
   if (isStaticAsset) {
     return supabaseResponse;
   }
 
   if (!user && !isLoginRoute) {
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json({ error: "Não autenticado" }, { status: 401 });
+    }
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);

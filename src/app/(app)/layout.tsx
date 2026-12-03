@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { BottomNav } from "@/components/layout/BottomNav";
+import { ServiceWorkerRegister } from "@/features/notifications/ServiceWorkerRegister";
 
 export default async function AuthenticatedAppLayout({
   children,
@@ -18,6 +19,7 @@ export default async function AuthenticatedAppLayout({
 
   return (
     <div className="min-h-dvh">
+      <ServiceWorkerRegister />
       <div className="mx-auto max-w-md min-h-dvh flex flex-col pb-28">
         {children}
       </div>

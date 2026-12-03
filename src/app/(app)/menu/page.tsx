@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   BarChart3,
+  Bell,
   BookPlus,
   BookX,
   Timer,
@@ -17,11 +18,27 @@ export default async function MenuPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("*")
-    .eq("id", user!.id)
-    .maybeSingle();
+  const [{ data: profile }, { data: notifPref }, { count: pushDeviceCount }] =
+    await Promise.all([
+      supabase.from("profiles").select("*").eq("id", user!.id).maybeSingle(),
+      supabase
+        .from("notification_preferences")
+        .select("reminder_enabled, reminder_time")
+        .eq("user_id", user!.id)
+        .maybeSingle(),
+      supabase
+        .from("push_subscriptions")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user!.id),
+    ]);
+
+  const hasPushDevices = (pushDeviceCount ?? 0) > 0;
+  const reminderTimeLabel = notifPref?.reminder_time?.slice(0, 5) || "20:00";
+  const notifSubtitle = hasPushDevices
+    ? notifPref?.reminder_enabled === false
+      ? "Aparelho conectado · lembrete pausado"
+      : `Lembrete diário às ${reminderTimeLabel}`
+    : "Ativar lembrete diário de leitura";
 
   const fullName =
     profile?.full_name ||
@@ -173,6 +190,26 @@ export default async function MenuPage() {
               </p>
               <p className="text-[11px] text-[var(--text-secondary)]">
                 Livros, páginas e média de avaliações
+              </p>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-[var(--text-secondary)]" />
+        </Link>
+
+        <Link
+          href="/menu/notificacoes"
+          className="flex items-center justify-between rounded-[22px] bg-[var(--bg-surface)] backdrop-blur-md border border-[var(--border-soft)] px-4 py-3.5 shadow-[0_10px_28px_rgba(0,0,0,0.4)] hover:bg-[var(--bg-surface-elevated)] active:scale-[0.99] transition"
+        >
+          <div className="flex items-center gap-3.5">
+            <span className="w-10 h-10 rounded-xl bg-[var(--lumi-gold-soft)] text-[var(--lumi-gold)] flex items-center justify-center">
+              <Bell className="w-5 h-5" />
+            </span>
+            <div>
+              <p className="text-sm font-bold text-[var(--text-primary)]">
+                Notificações e lembretes
+              </p>
+              <p className="text-[11px] text-[var(--text-secondary)]">
+                {notifSubtitle}
               </p>
             </div>
           </div>
