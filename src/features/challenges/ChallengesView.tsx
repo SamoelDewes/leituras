@@ -202,7 +202,7 @@ export function ChallengesView({
       {/* Header com o ícone de bandeirinha em cima do livro */}
       <header className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <span className="w-10 h-10 rounded-2xl bg-[var(--pastel-coral-soft)] text-[#E06E5E] flex items-center justify-center shadow-xs">
+          <span className="w-10 h-10 rounded-2xl bg-[var(--lumi-gold-soft)] text-[var(--lumi-gold)] flex items-center justify-center shadow-xs">
             <ChallengesFlagBookIcon className="w-5 h-5" />
           </span>
           <div>
@@ -220,7 +220,7 @@ export function ChallengesView({
             aria-label="Ano dos desafios"
             value={selectedYear}
             onChange={(e) => setSelectedYear(Number(e.target.value))}
-            className="rounded-full bg-white border border-[var(--border-soft)] px-3 py-1.5 text-xs font-bold text-[var(--text-primary)] outline-none cursor-pointer"
+            className="rounded-full bg-[var(--bg-surface)] backdrop-blur-md border border-[var(--border-soft)] px-3 py-1.5 text-xs font-bold text-[var(--text-primary)] outline-none cursor-pointer"
           >
             {availableYears.map((y) => (
               <option key={y} value={y}>
@@ -232,7 +232,7 @@ export function ChallengesView({
           <button
             type="button"
             onClick={() => setShowAddForm((prev) => !prev)}
-            className="inline-flex items-center gap-1 rounded-full bg-[var(--pastel-coral)] hover:bg-[#EA887A] text-white text-xs font-bold px-3.5 py-2 shadow-xs transition cursor-pointer"
+            className="inline-flex items-center gap-1 rounded-full bg-[var(--lumi-gold)] hover:bg-[var(--lumi-gold-bright)] text-[var(--lumi-gold-text)] text-xs font-extrabold px-3.5 py-2 shadow-[0_6px_18px_rgba(245,213,101,0.2)] transition cursor-pointer"
           >
             {showAddForm ? (
               <X className="w-3.5 h-3.5" />
@@ -244,28 +244,28 @@ export function ChallengesView({
         </div>
       </header>
 
-      {/* Card de Progresso Pastel */}
-      <section className="rounded-[26px] bg-gradient-to-br from-[var(--pastel-indigo)] to-[#6D7AB8] text-white p-5 shadow-[0_12px_28px_rgba(91,103,162,0.25)] space-y-3">
+      {/* Card de Progresso Lumi */}
+      <section className="rounded-[26px] bg-gradient-to-br from-[#211d13]/95 via-[#181612]/90 to-[#141418]/95 backdrop-blur-md border border-white/12 text-[var(--text-primary)] p-5 shadow-[0_14px_34px_rgba(0,0,0,0.5)] space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-xs font-semibold text-white/85">
+            <p className="text-xs font-semibold text-[var(--lumi-gold)]/90">
               Progresso {selectedYear}
             </p>
             <p className="text-2xl font-extrabold mt-0.5">
               {completedCount}{" "}
-              <span className="text-sm font-semibold text-white/80">
+              <span className="text-sm font-semibold text-[var(--text-secondary)]">
                 de {totalCount} desafios
               </span>
             </p>
           </div>
-          <span className="rounded-2xl bg-white/20 px-3 py-1.5 text-sm font-extrabold">
+          <span className="rounded-2xl bg-[var(--lumi-gold-soft)] text-[var(--lumi-gold)] px-3 py-1.5 text-sm font-extrabold">
             {progressPct}%
           </span>
         </div>
 
-        <div className="h-2.5 w-full rounded-full bg-white/20 overflow-hidden">
+        <div className="h-2.5 w-full rounded-full bg-white/10 overflow-hidden">
           <div
-            className="h-full rounded-full bg-[var(--pastel-peach)] transition-all duration-500"
+            className="h-full rounded-full bg-gradient-to-r from-[var(--accent-amber)] to-[var(--lumi-gold)] transition-all duration-500"
             style={{ width: `${progressPct}%` }}
           />
         </div>
@@ -273,7 +273,7 @@ export function ChallengesView({
 
       {/* Formulário de Novo Desafio (individual ou colar lista do clube) */}
       {showAddForm && (
-        <section className="rounded-[24px] bg-white border border-[var(--border-soft)] p-4 shadow-[0_8px_24px_rgba(34,48,96,0.05)] space-y-3">
+        <section className="rounded-[24px] bg-[var(--bg-surface)] backdrop-blur-md border border-[var(--border-soft)] p-4 shadow-[0_12px_30px_rgba(0,0,0,0.45)] space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
               {bulkMode
@@ -283,7 +283,7 @@ export function ChallengesView({
             <button
               type="button"
               onClick={() => setBulkMode((prev) => !prev)}
-              className="inline-flex items-center gap-1 text-xs font-bold text-[var(--pastel-indigo)] cursor-pointer"
+              className="inline-flex items-center gap-1 text-xs font-bold text-[var(--lumi-gold)] cursor-pointer"
             >
               <ListPlus className="w-3.5 h-3.5" />
               {bulkMode ? "Modo individual" : "Colar vários"}
@@ -299,12 +299,12 @@ export function ChallengesView({
                 }
                 value={bulkText}
                 onChange={(e) => setBulkText(e.target.value)}
-                className="w-full rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-app)]/70 px-3.5 py-2.5 text-sm outline-none focus:border-[var(--pastel-indigo)] focus:bg-white resize-none"
+                className="w-full rounded-2xl border border-[var(--border-soft)] bg-black/40 px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 outline-none focus:border-[var(--border-warm)] focus:bg-black/60 resize-none"
               />
               <button
                 type="submit"
                 disabled={saving}
-                className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[var(--pastel-indigo)] text-white text-xs font-bold py-3 cursor-pointer disabled:opacity-60"
+                className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[var(--lumi-gold)] hover:bg-[var(--lumi-gold-bright)] text-[var(--lumi-gold-text)] text-xs font-extrabold py-3 cursor-pointer disabled:opacity-60"
               >
                 {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 Importar lista de desafios
@@ -317,19 +317,19 @@ export function ChallengesView({
                 placeholder="Ex.: Ler um livro com capa azul"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-app)]/70 px-3.5 py-2.5 text-sm font-medium outline-none focus:border-[var(--pastel-indigo)] focus:bg-white"
+                className="w-full rounded-2xl border border-[var(--border-soft)] bg-black/40 px-3.5 py-2.5 text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 outline-none focus:border-[var(--border-warm)] focus:bg-black/60"
               />
               <input
                 type="text"
                 placeholder="Descrição ou regra (opcional)"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-app)]/70 px-3.5 py-2.5 text-xs outline-none focus:border-[var(--pastel-indigo)] focus:bg-white"
+                className="w-full rounded-2xl border border-[var(--border-soft)] bg-black/40 px-3.5 py-2.5 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 outline-none focus:border-[var(--border-warm)] focus:bg-black/60"
               />
               <button
                 type="submit"
                 disabled={saving}
-                className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[var(--pastel-indigo)] text-white text-xs font-bold py-3 cursor-pointer disabled:opacity-60"
+                className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[var(--lumi-gold)] hover:bg-[var(--lumi-gold-bright)] text-[var(--lumi-gold-text)] text-xs font-extrabold py-3 cursor-pointer disabled:opacity-60"
               >
                 {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 Salvar desafio
@@ -356,10 +356,10 @@ export function ChallengesView({
             type="button"
             onClick={() => setFilter(item.id)}
             className={cn(
-              "rounded-full px-3.5 py-1.5 text-xs font-bold border transition cursor-pointer",
+              "rounded-full px-3.5 py-1.5 text-xs font-bold border transition cursor-pointer backdrop-blur-md",
               filter === item.id
-                ? "bg-[var(--pastel-coral)] text-white border-transparent"
-                : "bg-white text-[var(--text-secondary)] border-[var(--border-soft)]"
+                ? "bg-[var(--lumi-gold)] text-[var(--lumi-gold-text)] border-transparent"
+                : "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-soft)] hover:text-[var(--text-primary)]"
             )}
           >
             {item.label}
@@ -369,8 +369,8 @@ export function ChallengesView({
 
       {/* Lista de Desafios */}
       {filtered.length === 0 ? (
-        <div className="rounded-[28px] bg-white border border-[var(--border-soft)] p-8 text-center shadow-[0_8px_24px_rgba(34,48,96,0.04)]">
-          <ChallengesFlagBookIcon className="w-10 h-10 text-[var(--pastel-coral)] mx-auto mb-3" />
+        <div className="rounded-[28px] bg-[var(--bg-surface)] backdrop-blur-md border border-[var(--border-soft)] p-8 text-center shadow-[0_12px_32px_rgba(0,0,0,0.45)]">
+          <ChallengesFlagBookIcon className="w-10 h-10 text-[var(--lumi-gold)] mx-auto mb-3" />
           <h2 className="text-base font-bold text-[var(--text-primary)]">
             {totalCount === 0
               ? "Nenhum desafio cadastrado ainda"
@@ -388,10 +388,10 @@ export function ChallengesView({
             <li
               key={challenge.id}
               className={cn(
-                "rounded-[22px] bg-white border p-4 shadow-[0_4px_14px_rgba(34,48,96,0.04)] transition space-y-3",
+                "rounded-[22px] backdrop-blur-md border p-4 shadow-[0_8px_24px_rgba(0,0,0,0.35)] transition space-y-3",
                 challenge.completed
-                  ? "border-[var(--badge-read)]/40 bg-[#F7FCF9]"
-                  : "border-[var(--border-soft)]"
+                  ? "border-[var(--badge-read)]/35 bg-[#102019]/80"
+                  : "border-[var(--border-soft)] bg-[var(--bg-surface)]"
               )}
             >
               <div className="flex items-start gap-3">
@@ -407,7 +407,7 @@ export function ChallengesView({
                     "mt-0.5 w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition cursor-pointer",
                     challenge.completed
                       ? "bg-[var(--badge-read)] border-[var(--badge-read)] text-white"
-                      : "border-[#CBD1E4] hover:border-[var(--pastel-indigo)]"
+                      : "border-white/25 hover:border-[var(--lumi-gold)]"
                   )}
                 >
                   {challenge.completed && <Check className="w-3.5 h-3.5" />}
@@ -418,7 +418,7 @@ export function ChallengesView({
                     className={cn(
                       "text-sm font-bold leading-snug",
                       challenge.completed
-                        ? "text-[#1E7C54] line-through decoration-[#1E7C54]/50"
+                        ? "text-[#6BE4AD] line-through decoration-[#6BE4AD]/50"
                         : "text-[var(--text-primary)]"
                     )}
                   >
@@ -435,7 +435,7 @@ export function ChallengesView({
                   type="button"
                   onClick={() => handleDelete(challenge)}
                   aria-label="Excluir desafio"
-                  className="p-1.5 rounded-xl text-[var(--text-secondary)] hover:bg-[var(--pastel-coral-soft)] hover:text-[#C95246] transition cursor-pointer shrink-0"
+                  className="p-1.5 rounded-xl text-[var(--text-secondary)] hover:bg-[var(--accent-coral-soft)] hover:text-[var(--accent-coral)] transition cursor-pointer shrink-0"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -448,10 +448,10 @@ export function ChallengesView({
                   <img
                     src={challenge.book.cover_url}
                     alt={challenge.book.title}
-                    className="w-7 h-10 rounded-md object-cover border border-[var(--border-soft)] shrink-0"
+                    className="w-7 h-10 rounded-md object-cover border border-white/10 shrink-0"
                   />
                 ) : (
-                  <span className="w-7 h-10 rounded-md bg-[var(--pastel-indigo-soft)]/70 flex items-center justify-center text-[var(--pastel-indigo)] shrink-0">
+                  <span className="w-7 h-10 rounded-md bg-[var(--lumi-gold-soft)] flex items-center justify-center text-[var(--lumi-gold)] shrink-0">
                     <BookOpen className="w-3.5 h-3.5" />
                   </span>
                 )}
@@ -460,7 +460,7 @@ export function ChallengesView({
                   aria-label="Vincular livro ao desafio"
                   value={challenge.book_id ?? ""}
                   onChange={(e) => handleLinkBook(challenge.id, e.target.value)}
-                  className="flex-1 min-w-0 rounded-xl bg-[var(--bg-app)]/70 border border-[var(--border-soft)] px-2.5 py-2 text-xs font-semibold text-[var(--text-primary)] outline-none focus:border-[var(--pastel-indigo)] truncate cursor-pointer"
+                  className="flex-1 min-w-0 rounded-xl bg-black/40 border border-[var(--border-soft)] px-2.5 py-2 text-xs font-semibold text-[var(--text-primary)] outline-none focus:border-[var(--border-warm)] truncate cursor-pointer"
                 >
                   <option value="">Vincular livro da estante...</option>
                   {books.map((b) => (

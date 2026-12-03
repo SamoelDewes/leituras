@@ -41,7 +41,7 @@ export function BottomNav() {
       className="fixed bottom-0 inset-x-0 z-40 pointer-events-none"
     >
       <div className="mx-auto max-w-md px-3 pb-2 safe-bottom">
-        <div className="pointer-events-auto flex items-center justify-around rounded-[28px] bg-white/95 backdrop-blur-md border border-[var(--border-soft)] shadow-[0_8px_30px_rgba(34,48,96,0.08)] px-2 py-1.5">
+        <div className="pointer-events-auto flex items-center justify-around rounded-[28px] bg-[#121216]/88 backdrop-blur-xl border border-white/10 shadow-[0_12px_36px_rgba(0,0,0,0.65)] px-2 py-1.5">
           {NAV_ITEMS.map((item) => {
             const isActive =
               pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -54,7 +54,7 @@ export function BottomNav() {
                 className={cn(
                   "flex flex-col items-center justify-center gap-0.5 rounded-2xl px-4 py-1.5 transition-all duration-200 min-w-[68px]",
                   isActive
-                    ? "bg-[var(--pastel-coral-soft)] text-[#E06E5E]"
+                    ? "bg-[var(--lumi-gold-soft)] text-[var(--lumi-gold)]"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 )}
               >

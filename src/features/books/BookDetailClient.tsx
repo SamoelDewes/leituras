@@ -29,19 +29,19 @@ const STATUS_BADGE: Record<
 > = {
   unread: {
     label: "Não lido",
-    className: "bg-[var(--pastel-indigo-soft)] text-[var(--pastel-indigo)]",
+    className: "bg-[var(--lumi-gold-soft)] text-[var(--lumi-gold)]",
   },
   reading: {
     label: "Lendo",
-    className: "bg-[var(--pastel-peach-soft)] text-[#C97B23]",
+    className: "bg-[var(--accent-amber-soft)] text-[var(--accent-amber)]",
   },
   read: {
     label: "Lido",
-    className: "bg-[var(--pastel-mint-soft)] text-[#1E8258]",
+    className: "bg-[var(--accent-mint-soft)] text-[#5CE0A4]",
   },
   abandoned: {
     label: "Abandonado",
-    className: "bg-[#EAECEF] text-[#5F6782]",
+    className: "bg-white/10 text-[#C2C4CC]",
   },
 };
 
@@ -133,7 +133,7 @@ export function BookDetailClient({ initialBook }: BookDetailClientProps) {
     <div className="px-5 pb-8 space-y-5">
       {/* Capa + Metadados */}
       <section className="flex flex-col items-center text-center">
-        <div className="relative w-40 aspect-[2/3] rounded-[18px] overflow-hidden bg-white border border-[var(--border-soft)] shadow-[0_14px_34px_rgba(34,48,96,0.12)] mb-4">
+        <div className="relative w-40 aspect-[2/3] rounded-[18px] overflow-hidden bg-[#141418] border border-white/12 shadow-[0_18px_42px_rgba(0,0,0,0.65)] mb-4">
           {book.cover_url ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -142,8 +142,8 @@ export function BookDetailClient({ initialBook }: BookDetailClientProps) {
               className="w-full h-full object-cover"
             />
           ) : (
-            <div className="w-full h-full bg-gradient-to-br from-[var(--pastel-indigo-soft)] via-white to-[var(--pastel-peach-soft)] p-4 flex flex-col items-center justify-center gap-2">
-              <BookOpen className="w-8 h-8 text-[var(--pastel-indigo)]" />
+            <div className="w-full h-full bg-gradient-to-br from-[#1d1c19] via-[#131317] to-[#221d12] p-4 flex flex-col items-center justify-center gap-2">
+              <BookOpen className="w-8 h-8 text-[var(--lumi-gold)]" />
               <span className="text-xs font-bold text-[var(--text-primary)]">
                 {book.title}
               </span>
@@ -184,13 +184,13 @@ export function BookDetailClient({ initialBook }: BookDetailClientProps) {
       </section>
 
       {feedback && (
-        <div className="rounded-2xl bg-[var(--pastel-mint-soft)] border border-[var(--badge-read)]/30 px-4 py-3 text-xs font-semibold text-[#1D7A52] text-center">
+        <div className="rounded-2xl bg-[var(--accent-mint-soft)] border border-[var(--badge-read)]/30 px-4 py-3 text-xs font-semibold text-[#6BE4AD] text-center">
           {feedback}
         </div>
       )}
 
       {/* Avaliação interativa em estrelas */}
-      <section className="rounded-[26px] bg-white border border-[var(--border-soft)] p-5 shadow-[0_6px_20px_rgba(34,48,96,0.04)] text-center space-y-2.5">
+      <section className="rounded-[26px] bg-[var(--bg-surface)] backdrop-blur-md border border-[var(--border-soft)] p-5 shadow-[0_10px_28px_rgba(0,0,0,0.4)] text-center space-y-2.5">
         <div className="flex items-center justify-between">
           <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
             Sua avaliação
@@ -216,7 +216,7 @@ export function BookDetailClient({ initialBook }: BookDetailClientProps) {
         </p>
       </section>
 
-      {/* Ações rápidas: Marcar como Lido / Mover para Abandonados */}
+      {/* Ações rápidas: Marcar como Lido / Marcar como Abandonado */}
       <section className="grid grid-cols-1 gap-2.5">
         <button
           type="button"
@@ -225,8 +225,8 @@ export function BookDetailClient({ initialBook }: BookDetailClientProps) {
           className={cn(
             "w-full flex items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-bold transition cursor-pointer disabled:opacity-60",
             book.status === "read"
-              ? "bg-white border border-[var(--border-soft)] text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
-              : "bg-[var(--badge-read)] hover:bg-[#2A9D6D] text-white shadow-[0_8px_20px_rgba(52,179,126,0.28)]"
+              ? "bg-[var(--bg-surface)] backdrop-blur-md border border-[var(--border-soft)] text-[var(--text-primary)] hover:bg-white/10"
+              : "bg-[var(--badge-read)] hover:bg-[#27A36E] text-white shadow-[0_8px_22px_rgba(47,184,125,0.28)]"
           )}
         >
           {updating ? (
@@ -243,7 +243,7 @@ export function BookDetailClient({ initialBook }: BookDetailClientProps) {
           type="button"
           disabled={updating}
           onClick={handleToggleAbandoned}
-          className="w-full flex items-center justify-center gap-2 rounded-2xl bg-white border border-[var(--border-soft)] hover:bg-[#EEF0F7] text-[var(--text-secondary)] py-3.5 text-sm font-bold transition cursor-pointer disabled:opacity-60"
+          className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[var(--bg-surface)] backdrop-blur-md border border-[var(--border-soft)] hover:bg-white/10 text-[var(--text-secondary)] hover:text-[var(--text-primary)] py-3.5 text-sm font-bold transition cursor-pointer disabled:opacity-60"
         >
           {book.status === "abandoned" ? (
             <>
@@ -261,7 +261,7 @@ export function BookDetailClient({ initialBook }: BookDetailClientProps) {
 
       {/* Anotações / Resenha */}
       {book.review && (
-        <section className="rounded-[24px] bg-white border border-[var(--border-soft)] p-5 shadow-[0_4px_16px_rgba(34,48,96,0.03)] space-y-1.5">
+        <section className="rounded-[24px] bg-[var(--bg-surface)] backdrop-blur-md border border-[var(--border-soft)] p-5 shadow-[0_8px_24px_rgba(0,0,0,0.35)] space-y-1.5">
           <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
             Anotações / Resenha
           </h3>
@@ -275,7 +275,7 @@ export function BookDetailClient({ initialBook }: BookDetailClientProps) {
       <section className="grid grid-cols-2 gap-3 pt-1">
         <Link
           href={`/estante/${book.id}/editar`}
-          className="flex items-center justify-center gap-2 rounded-2xl bg-[var(--pastel-indigo-soft)] text-[var(--pastel-indigo)] py-3 text-xs font-bold hover:opacity-90 transition"
+          className="flex items-center justify-center gap-2 rounded-2xl bg-[var(--lumi-gold-soft)] text-[var(--lumi-gold)] py-3 text-xs font-bold hover:opacity-90 transition"
         >
           <Pencil className="w-3.5 h-3.5" />
           Editar livro
@@ -284,7 +284,7 @@ export function BookDetailClient({ initialBook }: BookDetailClientProps) {
           type="button"
           disabled={deleting}
           onClick={handleDelete}
-          className="flex items-center justify-center gap-2 rounded-2xl bg-[var(--pastel-coral-soft)] text-[#C95246] py-3 text-xs font-bold hover:opacity-90 transition cursor-pointer disabled:opacity-60"
+          className="flex items-center justify-center gap-2 rounded-2xl bg-[var(--accent-coral-soft)] text-[var(--accent-coral)] py-3 text-xs font-bold hover:opacity-90 transition cursor-pointer disabled:opacity-60"
         >
           {deleting ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" />

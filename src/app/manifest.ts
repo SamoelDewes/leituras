@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Sua estante pessoal, avaliações de livros, estatísticas anuais e desafios do clube do livro.",
     start_url: "/estante",
     display: "standalone",
-    background_color: "#F5F6FB",
-    theme_color: "#F5F6FB",
+    background_color: "#060608",
+    theme_color: "#060608",
     orientation: "portrait",
     icons: [
       {

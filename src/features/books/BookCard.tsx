@@ -19,7 +19,7 @@ export function BookCard({ book }: BookCardProps) {
       className="group flex flex-col items-center focus:outline-none"
     >
       {/* Capa vertical 2:3 */}
-      <div className="relative w-full aspect-[2/3] rounded-[14px] overflow-hidden bg-white border border-[var(--border-soft)] shadow-[0_6px_16px_rgba(34,48,96,0.08)] group-active:scale-[0.97] transition-transform">
+      <div className="relative w-full aspect-[2/3] rounded-[14px] overflow-hidden bg-[#141418] border border-white/10 shadow-[0_10px_24px_rgba(0,0,0,0.55)] group-active:scale-[0.97] transition-transform">
         {book.cover_url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -29,8 +29,8 @@ export function BookCard({ book }: BookCardProps) {
             className="w-full h-full object-cover"
           />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-[var(--pastel-indigo-soft)] via-white to-[var(--pastel-peach-soft)] p-2.5 flex flex-col items-center justify-center text-center gap-1.5">
-            <BookOpen className="w-5 h-5 text-[var(--pastel-indigo)]/70" />
+          <div className="w-full h-full bg-gradient-to-br from-[#1d1c19] via-[#131317] to-[#221d12] p-2.5 flex flex-col items-center justify-center text-center gap-1.5">
+            <BookOpen className="w-5 h-5 text-[var(--lumi-gold)]/75" />
             <span className="text-[11px] font-bold text-[var(--text-primary)] line-clamp-3 leading-tight">
               {book.title}
             </span>
@@ -42,7 +42,7 @@ export function BookCard({ book }: BookCardProps) {
 
         {/* Tag discreta para Lendo */}
         {isReading && (
-          <span className="absolute top-1.5 left-1.5 rounded-full bg-[var(--pastel-peach)] text-white text-[9px] font-bold px-2 py-0.5 shadow-xs">
+          <span className="absolute top-1.5 left-1.5 rounded-full bg-[var(--accent-amber)] text-[var(--lumi-gold-text)] text-[9px] font-extrabold px-2 py-0.5 shadow-xs">
             Lendo
           </span>
         )}

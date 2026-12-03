@@ -61,7 +61,7 @@ export function StarRating({
               <Star
                 className={cn(
                   iconSize,
-                  "text-[#D9DEEE] fill-[#E8ECF7]"
+                  "text-white/20 fill-white/10"
                 )}
               />
               {(isFull || isHalf) && (
@@ -86,7 +86,7 @@ export function StarRating({
         return (
           <div key={star} className="relative inline-flex select-none">
             <Star
-              className={cn(iconSize, "text-[#D9DEEE] fill-[#E8ECF7]")}
+              className={cn(iconSize, "text-white/20 fill-white/10")}
             />
             {(isFull || isHalf) && (
               <span

@@ -33,7 +33,7 @@ export default async function MenuPage() {
     <main className="px-5 pt-6 safe-top space-y-6">
       {/* Topo com avatar e nome da usuária */}
       <section className="flex flex-col items-center text-center pt-2">
-        <div className="w-24 h-24 rounded-full bg-white p-1.5 shadow-[0_10px_28px_rgba(34,48,96,0.10)] border border-[var(--border-soft)] mb-3 overflow-hidden">
+        <div className="w-24 h-24 rounded-full bg-[var(--bg-surface)] p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.55)] border border-white/12 mb-3 overflow-hidden">
           {avatarUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -42,7 +42,7 @@ export default async function MenuPage() {
               className="w-full h-full rounded-full object-cover"
             />
           ) : (
-            <div className="w-full h-full rounded-full bg-[var(--pastel-coral-soft)] flex items-center justify-center text-2xl font-bold text-[#E06E5E]">
+            <div className="w-full h-full rounded-full bg-[var(--lumi-gold-soft)] flex items-center justify-center text-2xl font-bold text-[var(--lumi-gold)]">
               {fullName.slice(0, 1).toUpperCase()}
             </div>
           )}
@@ -63,9 +63,9 @@ export default async function MenuPage() {
         <div className="grid grid-cols-2 gap-3">
           <Link
             href="/menu/novo-livro"
-            className="group rounded-[24px] bg-white border border-[var(--border-soft)] p-4 shadow-[0_6px_20px_rgba(34,48,96,0.04)] hover:border-[var(--pastel-indigo)]/50 active:scale-[0.98] transition flex flex-col gap-3"
+            className="group rounded-[24px] bg-[var(--bg-surface)] backdrop-blur-md border border-[var(--border-soft)] p-4 shadow-[0_10px_28px_rgba(0,0,0,0.4)] hover:bg-[var(--bg-surface-elevated)] active:scale-[0.98] transition flex flex-col gap-3"
           >
-            <span className="w-11 h-11 rounded-2xl bg-[var(--pastel-indigo-soft)] text-[var(--pastel-indigo)] flex items-center justify-center">
+            <span className="w-11 h-11 rounded-2xl bg-[var(--lumi-gold-soft)] text-[var(--lumi-gold)] flex items-center justify-center">
               <BookPlus className="w-5 h-5" />
             </span>
             <div>
@@ -80,9 +80,9 @@ export default async function MenuPage() {
 
           <Link
             href="/menu/autores"
-            className="group rounded-[24px] bg-white border border-[var(--border-soft)] p-4 shadow-[0_6px_20px_rgba(34,48,96,0.04)] hover:border-[var(--pastel-peach)]/70 active:scale-[0.98] transition flex flex-col gap-3"
+            className="group rounded-[24px] bg-[var(--bg-surface)] backdrop-blur-md border border-[var(--border-soft)] p-4 shadow-[0_10px_28px_rgba(0,0,0,0.4)] hover:bg-[var(--bg-surface-elevated)] active:scale-[0.98] transition flex flex-col gap-3"
           >
-            <span className="w-11 h-11 rounded-2xl bg-[var(--pastel-peach-soft)] text-[#D68B32] flex items-center justify-center">
+            <span className="w-11 h-11 rounded-2xl bg-[var(--accent-amber-soft)] text-[var(--accent-amber)] flex items-center justify-center">
               <UserPlus className="w-5 h-5" />
             </span>
             <div>
@@ -105,9 +105,9 @@ export default async function MenuPage() {
         <div className="grid grid-cols-2 gap-3">
           <Link
             href="/desafios"
-            className="rounded-[24px] bg-white border border-[var(--border-soft)] p-4 shadow-[0_6px_20px_rgba(34,48,96,0.04)] hover:border-[var(--pastel-coral)]/60 active:scale-[0.98] transition flex flex-col gap-3"
+            className="rounded-[24px] bg-[var(--bg-surface)] backdrop-blur-md border border-[var(--border-soft)] p-4 shadow-[0_10px_28px_rgba(0,0,0,0.4)] hover:bg-[var(--bg-surface-elevated)] active:scale-[0.98] transition flex flex-col gap-3"
           >
-            <span className="w-11 h-11 rounded-2xl bg-[var(--pastel-coral-soft)] text-[#E06E5E] flex items-center justify-center">
+            <span className="w-11 h-11 rounded-2xl bg-[var(--accent-coral-soft)] text-[var(--accent-coral)] flex items-center justify-center">
               <ChallengesFlagBookIcon className="w-5 h-5" />
             </span>
             <div>
@@ -122,9 +122,9 @@ export default async function MenuPage() {
 
           <Link
             href="/estante?aba=abandonados"
-            className="rounded-[24px] bg-white border border-[var(--border-soft)] p-4 shadow-[0_6px_20px_rgba(34,48,96,0.04)] hover:border-[#B4BACF] active:scale-[0.98] transition flex flex-col gap-3"
+            className="rounded-[24px] bg-[var(--bg-surface)] backdrop-blur-md border border-[var(--border-soft)] p-4 shadow-[0_10px_28px_rgba(0,0,0,0.4)] hover:bg-[var(--bg-surface-elevated)] active:scale-[0.98] transition flex flex-col gap-3"
           >
-            <span className="w-11 h-11 rounded-2xl bg-[#EEF0F7] text-[#66708E] flex items-center justify-center">
+            <span className="w-11 h-11 rounded-2xl bg-white/10 text-[#C2C4CC] flex items-center justify-center">
               <BookX className="w-5 h-5" />
             </span>
             <div>
@@ -140,10 +140,10 @@ export default async function MenuPage() {
 
         <Link
           href="/perfil"
-          className="flex items-center justify-between rounded-[22px] bg-white border border-[var(--border-soft)] px-4 py-3.5 shadow-[0_4px_16px_rgba(34,48,96,0.04)] hover:bg-white/80 active:scale-[0.99] transition"
+          className="flex items-center justify-between rounded-[22px] bg-[var(--bg-surface)] backdrop-blur-md border border-[var(--border-soft)] px-4 py-3.5 shadow-[0_10px_28px_rgba(0,0,0,0.4)] hover:bg-[var(--bg-surface-elevated)] active:scale-[0.99] transition"
         >
           <div className="flex items-center gap-3.5">
-            <span className="w-10 h-10 rounded-xl bg-[var(--pastel-mint-soft)] text-[var(--badge-read)] flex items-center justify-center">
+            <span className="w-10 h-10 rounded-xl bg-[var(--accent-mint-soft)] text-[#5CE0A4] flex items-center justify-center">
               <BarChart3 className="w-5 h-5" />
             </span>
             <div>

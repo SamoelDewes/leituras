@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { AppSplashGate } from "@/components/layout/AppSplashGate";
+import { LumiAmbientGlow } from "@/components/ui/LumiAmbientGlow";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   applicationName: "Lumi",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "default",
+    statusBarStyle: "black-translucent",
     title: "Lumi",
   },
   icons: {
@@ -39,7 +40,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 1,
   viewportFit: "cover",
-  themeColor: "#F5F6FB",
+  themeColor: "#060608",
 };
 
 export default function RootLayout({
@@ -50,8 +51,9 @@ export default function RootLayout({
   return (
     <html lang="pt-BR" className={plusJakarta.variable}>
       <body className="font-sans antialiased bg-[var(--bg-app)] text-[var(--text-primary)] min-h-dvh">
+        <LumiAmbientGlow />
         <AppSplashGate />
-        {children}
+        <div className="relative z-10 min-h-dvh">{children}</div>
       </body>
     </html>
   );

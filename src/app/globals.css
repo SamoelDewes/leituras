@@ -1,28 +1,38 @@
 @import "tailwindcss";
 
 :root {
-  --bg-app: #f5f6fb;
-  --bg-surface: #ffffff;
-  --bg-muted: #eceef7;
-  --border-soft: #e4e7f2;
-  --text-primary: #223060;
-  --text-secondary: #6f7896;
+  color-scheme: dark;
 
-  /* Paleta pastel inspirada na referência do Perfil */
-  --pastel-indigo: #5b67a2;
-  --pastel-indigo-soft: #e8ebf8;
-  --pastel-peach: #f4b66d;
-  --pastel-peach-soft: #fdf1e2;
-  --pastel-coral: #f49b8e;
-  --pastel-coral-soft: #fdece9;
-  --pastel-navy: #1f2d5c;
-  --pastel-mint-soft: #e6f6ee;
+  --bg-app: #060608;
+  --bg-surface: rgba(20, 20, 24, 0.78);
+  --bg-surface-solid: #141418;
+  --bg-surface-elevated: rgba(28, 28, 34, 0.88);
+  --bg-muted: rgba(255, 255, 255, 0.08);
+  --border-soft: rgba(255, 255, 255, 0.1);
+  --border-warm: rgba(245, 213, 101, 0.32);
 
-  /* Badges e avaliações */
-  --badge-read: #34b37e;
-  --badge-unread: #5b67a2;
-  --badge-abandoned: #6f7896;
-  --star-gold: #f5b942;
+  --text-primary: #f7f5ee;
+  --text-secondary: #a19e95;
+
+  /* Luz Lumi — dourado quente luminoso sobre preto */
+  --lumi-gold: #f5d565;
+  --lumi-gold-bright: #fce68a;
+  --lumi-gold-soft: rgba(245, 213, 101, 0.14);
+  --lumi-gold-text: #14120b;
+
+  /* Acentos quentes harmônicos em modo escuro */
+  --accent-amber: #e8a45c;
+  --accent-amber-soft: rgba(232, 164, 92, 0.15);
+  --accent-coral: #e87d72;
+  --accent-coral-soft: rgba(232, 125, 114, 0.15);
+  --accent-mint: #38c186;
+  --accent-mint-soft: rgba(56, 193, 134, 0.15);
+
+  /* Badges, post-its e avaliações */
+  --badge-read: #2fb87d;
+  --badge-unread: #f2cf66;
+  --badge-abandoned: #4e525f;
+  --star-gold: #f5c84c;
 }
 
 @layer base {
@@ -32,6 +42,11 @@
     color: var(--text-primary);
     -webkit-tap-highlight-color: transparent;
     overscroll-behavior-y: none;
+  }
+
+  select option {
+    background-color: var(--bg-surface-solid);
+    color: var(--text-primary);
   }
 }
 
@@ -52,7 +67,40 @@
   scrollbar-width: none;
 }
 
-/* Animações suaves da Splash Screen */
+/* Halo luminoso de fundo característico do Lumi */
+.lumi-ambient-orb {
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(255, 248, 200, 0.32) 0%,
+    rgba(255, 230, 122, 0.44) 32%,
+    rgba(246, 194, 68, 0.24) 56%,
+    rgba(220, 152, 38, 0.08) 76%,
+    transparent 100%
+  );
+}
+
+.lumi-ambient-bloom {
+  background: radial-gradient(
+    ellipse 86% 62% at 50% 45%,
+    rgba(255, 218, 96, 0.16) 0%,
+    rgba(232, 168, 48, 0.06) 54%,
+    transparent 100%
+  );
+}
+
+/* Animações suaves */
+@keyframes lumi-aura {
+  0%,
+  100% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.97);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.04);
+  }
+}
+
 @keyframes lumi-float {
   0%,
   100% {
@@ -88,6 +136,10 @@
   }
 }
 
+.animate-lumi-aura {
+  animation: lumi-aura 7s ease-in-out infinite;
+}
+
 .animate-lumi-float {
   animation: lumi-float 2.6s ease-in-out infinite;
 }
@@ -101,6 +153,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .animate-lumi-aura,
   .animate-lumi-float,
   .animate-lumi-glow,
   .animate-lumi-dot {

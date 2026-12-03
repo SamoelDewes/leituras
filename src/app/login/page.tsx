@@ -2,20 +2,22 @@ import { LoginForm } from "@/features/auth/LoginForm";
 
 export default function LoginPage() {
   return (
-    <main className="min-h-dvh flex flex-col items-center justify-center px-5 py-8 bg-[var(--bg-app)] relative overflow-hidden">
-      {/* Elementos decorativos suaves em tons pastéis */}
-      <div className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-[var(--pastel-indigo-soft)] blur-3xl opacity-80" />
-      <div className="pointer-events-none absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-[var(--pastel-peach-soft)] blur-3xl opacity-90" />
-
+    <main className="min-h-dvh flex flex-col items-center justify-center px-5 py-8 relative overflow-hidden">
       <div className="relative z-10 w-full max-w-sm">
         <div className="flex flex-col items-center text-center mb-7">
-          <div className="w-24 h-24 rounded-[28px] bg-white shadow-[0_12px_32px_rgba(34,48,96,0.10)] border border-[var(--border-soft)] flex items-center justify-center p-2 mb-4 overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/icons/icon-512.png"
-              alt="Ícone Lumi"
-              className="w-full h-full object-contain"
+          <div className="relative flex items-center justify-center mb-4">
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 -m-3 rounded-[36px] bg-[radial-gradient(circle,rgba(252,230,138,0.35)_0%,transparent_72%)] blur-md"
             />
+            <div className="relative w-24 h-24 rounded-[28px] bg-[#08080a] shadow-[0_16px_38px_rgba(0,0,0,0.7)] border border-white/14 flex items-center justify-center p-2 overflow-hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/icons/icon-512.png"
+                alt="Ícone Lumi"
+                className="w-full h-full object-contain contrast-125 invert mix-blend-screen"
+              />
+            </div>
           </div>
           <h1 className="text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
             Lumi
@@ -25,7 +27,7 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <div className="rounded-[28px] bg-white p-6 shadow-[0_12px_36px_rgba(34,48,96,0.06)] border border-[var(--border-soft)]">
+        <div className="rounded-[28px] bg-[var(--bg-surface)] backdrop-blur-xl p-6 shadow-[0_18px_46px_rgba(0,0,0,0.55)] border border-[var(--border-soft)]">
           <LoginForm />
         </div>
       </div>

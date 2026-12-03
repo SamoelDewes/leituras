@@ -20,7 +20,7 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        "sticky top-0 z-30 bg-[var(--bg-app)]/90 backdrop-blur-md px-5 pt-4 pb-3 safe-top flex items-center justify-between gap-3",
+        "sticky top-0 z-30 bg-[#060608]/72 backdrop-blur-xl px-5 pt-4 pb-3 safe-top flex items-center justify-between gap-3",
         className
       )}
     >
@@ -29,7 +29,7 @@ export function PageHeader({
           <Link
             href={backHref}
             aria-label="Voltar"
-            className="w-9 h-9 rounded-full bg-white border border-[var(--border-soft)] flex items-center justify-center text-[var(--text-primary)] shadow-xs hover:bg-[var(--bg-muted)] transition shrink-0"
+            className="w-9 h-9 rounded-full bg-[var(--bg-surface)] border border-[var(--border-soft)] flex items-center justify-center text-[var(--text-primary)] hover:bg-white/10 transition shrink-0"
           >
             <ChevronLeft className="w-5 h-5" />
           </Link>

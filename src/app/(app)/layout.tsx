@@ -17,7 +17,7 @@ export default async function AuthenticatedAppLayout({
   }
 
   return (
-    <div className="min-h-dvh bg-[var(--bg-app)]">
+    <div className="min-h-dvh">
       <div className="mx-auto max-w-md min-h-dvh flex flex-col pb-28">
         {children}
       </div>

@@ -27,12 +27,12 @@ const STATUS_OPTIONS: { value: BookStatus; label: string; activeClass: string }[
   {
     value: "unread",
     label: "Não lido",
-    activeClass: "bg-[var(--pastel-indigo)] text-white border-transparent",
+    activeClass: "bg-[var(--lumi-gold)] text-[var(--lumi-gold-text)] border-transparent",
   },
   {
     value: "reading",
     label: "Lendo",
-    activeClass: "bg-[var(--pastel-peach)] text-white border-transparent",
+    activeClass: "bg-[var(--accent-amber)] text-[var(--lumi-gold-text)] border-transparent",
   },
   {
     value: "read",
@@ -228,7 +228,7 @@ export function BookForm({
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="relative w-36 aspect-[2/3] rounded-2xl bg-white border-2 border-dashed border-[var(--pastel-indigo)]/35 shadow-[0_10px_24px_rgba(34,48,96,0.06)] overflow-hidden flex flex-col items-center justify-center gap-2 text-[var(--text-secondary)] hover:border-[var(--pastel-indigo)] transition cursor-pointer group"
+          className="relative w-36 aspect-[2/3] rounded-2xl bg-[var(--bg-surface)] backdrop-blur-md border-2 border-dashed border-[var(--border-warm)] shadow-[0_14px_32px_rgba(0,0,0,0.45)] overflow-hidden flex flex-col items-center justify-center gap-2 text-[var(--text-secondary)] hover:border-[var(--lumi-gold)] transition cursor-pointer group"
         >
           {coverPreview ? (
             <>
@@ -239,13 +239,13 @@ export function BookForm({
                 className="w-full h-full object-cover"
               />
               <BookStatusRibbon status={status} size="md" />
-              <span className="absolute inset-x-0 bottom-0 bg-[#223060]/70 text-white text-[11px] font-semibold py-1.5 text-center">
+              <span className="absolute inset-x-0 bottom-0 bg-black/75 text-white text-[11px] font-semibold py-1.5 text-center backdrop-blur-xs">
                 Trocar capa
               </span>
             </>
           ) : (
             <>
-              <span className="w-11 h-11 rounded-2xl bg-[var(--pastel-indigo-soft)] text-[var(--pastel-indigo)] flex items-center justify-center">
+              <span className="w-11 h-11 rounded-2xl bg-[var(--lumi-gold-soft)] text-[var(--lumi-gold)] flex items-center justify-center">
                 <Camera className="w-5 h-5" />
               </span>
               <span className="text-xs font-semibold text-[var(--text-primary)] px-3 text-center">
@@ -264,7 +264,7 @@ export function BookForm({
               setRemoveExistingCover(true);
               if (fileInputRef.current) fileInputRef.current.value = "";
             }}
-            className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#C95246] hover:underline cursor-pointer"
+            className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-coral)] hover:underline cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" /> Remover capa
           </button>
@@ -272,7 +272,7 @@ export function BookForm({
       </div>
 
       {/* Dados Principais */}
-      <div className="rounded-[26px] bg-white border border-[var(--border-soft)] p-5 shadow-[0_8px_24px_rgba(34,48,96,0.04)] space-y-4">
+      <div className="rounded-[26px] bg-[var(--bg-surface)] backdrop-blur-md border border-[var(--border-soft)] p-5 shadow-[0_12px_32px_rgba(0,0,0,0.4)] space-y-4">
         <div className="space-y-1.5">
           <label
             htmlFor="book-title"
@@ -286,7 +286,7 @@ export function BookForm({
             placeholder="Ex.: Tempestade de Ônix"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-app)]/70 px-4 py-3 text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 outline-none focus:border-[var(--pastel-indigo)] focus:bg-white transition"
+            className="w-full rounded-2xl border border-[var(--border-soft)] bg-black/40 px-4 py-3 text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 outline-none focus:border-[var(--border-warm)] focus:bg-black/60 transition"
           />
         </div>
 
@@ -302,26 +302,26 @@ export function BookForm({
             <button
               type="button"
               onClick={() => setShowQuickAuthor((prev) => !prev)}
-              className="text-xs font-bold text-[var(--pastel-indigo)] inline-flex items-center gap-1 cursor-pointer"
+              className="text-xs font-bold text-[var(--lumi-gold)] inline-flex items-center gap-1 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" /> Novo autor
             </button>
           </div>
 
           {showQuickAuthor && (
-            <div className="flex gap-2 p-2.5 rounded-2xl bg-[var(--pastel-indigo-soft)]/60 border border-[var(--pastel-indigo)]/20">
+            <div className="flex gap-2 p-2.5 rounded-2xl bg-[var(--lumi-gold-soft)] border border-[var(--border-warm)]">
               <input
                 type="text"
                 placeholder="Nome do(a) autor(a)"
                 value={quickAuthorName}
                 onChange={(e) => setQuickAuthorName(e.target.value)}
-                className="flex-1 rounded-xl bg-white px-3 py-2 text-xs font-medium outline-none border border-[var(--border-soft)]"
+                className="flex-1 rounded-xl bg-black/50 text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 px-3 py-2 text-xs font-medium outline-none border border-[var(--border-soft)]"
               />
               <button
                 type="button"
                 disabled={creatingAuthor}
                 onClick={handleQuickAuthor}
-                className="rounded-xl bg-[var(--pastel-indigo)] text-white px-3 py-2 text-xs font-semibold flex items-center gap-1 cursor-pointer disabled:opacity-60"
+                className="rounded-xl bg-[var(--lumi-gold)] text-[var(--lumi-gold-text)] px-3 py-2 text-xs font-extrabold flex items-center gap-1 cursor-pointer disabled:opacity-60"
               >
                 {creatingAuthor ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -337,7 +337,7 @@ export function BookForm({
             id="book-author"
             value={authorId}
             onChange={(e) => setAuthorId(e.target.value)}
-            className="w-full rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-app)]/70 px-4 py-3 text-sm font-medium text-[var(--text-primary)] outline-none focus:border-[var(--pastel-indigo)] focus:bg-white transition"
+            className="w-full rounded-2xl border border-[var(--border-soft)] bg-black/40 px-4 py-3 text-sm font-medium text-[var(--text-primary)] outline-none focus:border-[var(--border-warm)] focus:bg-black/60 transition"
           >
             <option value="">Selecionar autor(a)...</option>
             {authors.map((a) => (
@@ -364,7 +364,7 @@ export function BookForm({
             placeholder="Ex.: 432"
             value={pageCount}
             onChange={(e) => setPageCount(e.target.value)}
-            className="w-full rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-app)]/70 px-4 py-3 text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 outline-none focus:border-[var(--pastel-indigo)] focus:bg-white transition"
+            className="w-full rounded-2xl border border-[var(--border-soft)] bg-black/40 px-4 py-3 text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 outline-none focus:border-[var(--border-warm)] focus:bg-black/60 transition"
           />
           <p className="text-[11px] text-[var(--text-secondary)] pl-1">
             Somado automaticamente nas páginas lidas do seu Perfil.
@@ -386,7 +386,7 @@ export function BookForm({
                   "rounded-2xl border px-3 py-2.5 text-xs font-bold transition cursor-pointer",
                   status === option.value
                     ? option.activeClass
-                    : "bg-[var(--bg-app)]/60 border-[var(--border-soft)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    : "bg-black/35 border-[var(--border-soft)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 )}
               >
                 {option.label}
@@ -409,7 +409,7 @@ export function BookForm({
               type="date"
               value={finishedAt}
               onChange={(e) => setFinishedAt(e.target.value)}
-              className="w-full rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-app)]/70 px-4 py-3 text-sm font-medium text-[var(--text-primary)] outline-none focus:border-[var(--badge-read)] focus:bg-white transition"
+              className="w-full rounded-2xl border border-[var(--border-soft)] bg-black/40 px-4 py-3 text-sm font-medium text-[var(--text-primary)] outline-none focus:border-[var(--badge-read)] focus:bg-black/60 transition"
             />
           </div>
         )}
@@ -424,7 +424,7 @@ export function BookForm({
               {rating ? `${rating.toFixed(1).replace(".", ",")} ★` : "Sem nota"}
             </span>
           </div>
-          <div className="flex items-center justify-between rounded-2xl bg-[var(--bg-app)]/70 border border-[var(--border-soft)] px-4 py-3">
+          <div className="flex items-center justify-between rounded-2xl bg-black/40 border border-[var(--border-soft)] px-4 py-3">
             <StarRating
               value={rating}
               onChange={setRating}
@@ -458,13 +458,13 @@ export function BookForm({
             placeholder="O que você achou do livro? Frases marcantes..."
             value={review}
             onChange={(e) => setReview(e.target.value)}
-            className="w-full rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-app)]/70 px-4 py-3 text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 outline-none focus:border-[var(--pastel-indigo)] focus:bg-white transition resize-none"
+            className="w-full rounded-2xl border border-[var(--border-soft)] bg-black/40 px-4 py-3 text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 outline-none focus:border-[var(--border-warm)] focus:bg-black/60 transition resize-none"
           />
         </div>
       </div>
 
       {error && (
-        <div className="rounded-2xl bg-[var(--pastel-coral-soft)] border border-[var(--pastel-coral)]/40 px-4 py-3 text-xs font-medium text-[#B94A3E]">
+        <div className="rounded-2xl bg-[var(--accent-coral-soft)] border border-[var(--accent-coral)]/40 px-4 py-3 text-xs font-medium text-[var(--accent-coral)]">
           {error}
         </div>
       )}
@@ -472,7 +472,7 @@ export function BookForm({
       <button
         type="submit"
         disabled={saving}
-        className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[var(--pastel-indigo)] hover:bg-[#4D5891] text-white font-semibold py-4 text-sm shadow-[0_10px_24px_rgba(91,103,162,0.28)] transition cursor-pointer disabled:opacity-60"
+        className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[var(--lumi-gold)] hover:bg-[var(--lumi-gold-bright)] text-[var(--lumi-gold-text)] font-extrabold py-4 text-sm shadow-[0_10px_28px_rgba(245,213,101,0.22)] transition cursor-pointer disabled:opacity-60"
       >
         {saving ? (
           <>

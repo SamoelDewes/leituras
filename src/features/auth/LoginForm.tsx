@@ -72,7 +72,7 @@ export function LoginForm() {
           placeholder="Seu usuário"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
-          className="w-full rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-app)]/70 px-4 py-3.5 text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 outline-none focus:border-[var(--pastel-indigo)] focus:bg-white focus:ring-4 focus:ring-[var(--pastel-indigo-soft)] transition"
+          className="w-full rounded-2xl border border-[var(--border-soft)] bg-black/45 px-4 py-3.5 text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 outline-none focus:border-[var(--border-warm)] focus:bg-black/65 focus:ring-4 focus:ring-[var(--lumi-gold-soft)] transition"
         />
       </div>
 
@@ -92,12 +92,12 @@ export function LoginForm() {
             placeholder="Sua senha"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-app)]/70 px-4 py-3.5 pr-12 text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 outline-none focus:border-[var(--pastel-indigo)] focus:bg-white focus:ring-4 focus:ring-[var(--pastel-indigo-soft)] transition"
+            className="w-full rounded-2xl border border-[var(--border-soft)] bg-black/45 px-4 py-3.5 pr-12 text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 outline-none focus:border-[var(--border-warm)] focus:bg-black/65 focus:ring-4 focus:ring-[var(--lumi-gold-soft)] transition"
           />
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-xl p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-xl p-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
             aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
           >
             {showPassword ? (
@@ -110,7 +110,7 @@ export function LoginForm() {
       </div>
 
       {error && (
-        <div className="rounded-2xl bg-[var(--pastel-coral-soft)] border border-[var(--pastel-coral)]/40 px-4 py-3 text-xs font-medium text-[#B94A3E]">
+        <div className="rounded-2xl bg-[var(--accent-coral-soft)] border border-[var(--accent-coral)]/40 px-4 py-3 text-xs font-medium text-[var(--accent-coral)]">
           {error}
         </div>
       )}
@@ -118,7 +118,7 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[var(--pastel-indigo)] hover:bg-[#4D5891] active:scale-[0.99] text-white font-semibold py-3.5 text-sm shadow-[0_8px_20px_rgba(91,103,162,0.28)] transition disabled:opacity-60 cursor-pointer"
+        className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[var(--lumi-gold)] hover:bg-[var(--lumi-gold-bright)] active:scale-[0.99] text-[var(--lumi-gold-text)] font-extrabold py-3.5 text-sm shadow-[0_10px_28px_rgba(245,213,101,0.22)] transition disabled:opacity-60 cursor-pointer"
       >
         {loading ? (
           <>

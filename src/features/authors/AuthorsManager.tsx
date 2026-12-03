@@ -140,7 +140,7 @@ export function AuthorsManager({
       {/* Formulário de cadastro */}
       <form
         onSubmit={handleCreate}
-        className="rounded-[26px] bg-white border border-[var(--border-soft)] p-5 shadow-[0_8px_24px_rgba(34,48,96,0.04)] space-y-4"
+        className="rounded-[26px] bg-[var(--bg-surface)] backdrop-blur-md border border-[var(--border-soft)] p-5 shadow-[0_12px_32px_rgba(0,0,0,0.4)] space-y-4"
       >
         <div className="space-y-1.5">
           <label
@@ -155,7 +155,7 @@ export function AuthorsManager({
             placeholder="Ex.: Stephen King, Taylor Jenkins Reid..."
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-app)]/70 px-4 py-3 text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 outline-none focus:border-[var(--pastel-indigo)] focus:bg-white transition"
+            className="w-full rounded-2xl border border-[var(--border-soft)] bg-black/40 px-4 py-3 text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 outline-none focus:border-[var(--border-warm)] focus:bg-black/60 transition"
           />
         </div>
 
@@ -172,17 +172,17 @@ export function AuthorsManager({
             placeholder="Nacionalidade, gênero favorito..."
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="w-full rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-app)]/70 px-4 py-3 text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 outline-none focus:border-[var(--pastel-indigo)] focus:bg-white transition"
+            className="w-full rounded-2xl border border-[var(--border-soft)] bg-black/40 px-4 py-3 text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 outline-none focus:border-[var(--border-warm)] focus:bg-black/60 transition"
           />
         </div>
 
         {error && (
-          <p className="rounded-xl bg-[var(--pastel-coral-soft)] px-3.5 py-2.5 text-xs font-medium text-[#B94A3E]">
+          <p className="rounded-xl bg-[var(--accent-coral-soft)] px-3.5 py-2.5 text-xs font-medium text-[var(--accent-coral)]">
             {error}
           </p>
         )}
         {success && (
-          <p className="rounded-xl bg-[var(--pastel-mint-soft)] px-3.5 py-2.5 text-xs font-medium text-[#1E7E55]">
+          <p className="rounded-xl bg-[var(--accent-mint-soft)] px-3.5 py-2.5 text-xs font-medium text-[#6BE4AD]">
             {success}
           </p>
         )}
@@ -190,7 +190,7 @@ export function AuthorsManager({
         <button
           type="submit"
           disabled={saving}
-          className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[var(--pastel-indigo)] hover:bg-[#4D5891] text-white text-sm font-semibold py-3.5 shadow-[0_8px_18px_rgba(91,103,162,0.25)] transition cursor-pointer disabled:opacity-60"
+          className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[var(--lumi-gold)] hover:bg-[var(--lumi-gold-bright)] text-[var(--lumi-gold-text)] text-sm font-extrabold py-3.5 shadow-[0_8px_22px_rgba(245,213,101,0.2)] transition cursor-pointer disabled:opacity-60"
         >
           {saving ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -211,20 +211,20 @@ export function AuthorsManager({
 
         {authors.length > 3 && (
           <div className="relative">
-            <Search className="w-4 h-4 text-[var(--text-secondary)] absolute left-4 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[var(--text-secondary)] absolute left-4 top-1/2 -translate-y-1/2 z-10 pointer-events-none" />
             <input
               type="search"
               placeholder="Buscar autor..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-2xl bg-white border border-[var(--border-soft)] pl-10 pr-4 py-2.5 text-sm outline-none focus:border-[var(--pastel-indigo)]"
+              className="w-full rounded-2xl bg-[var(--bg-surface)] backdrop-blur-md border border-[var(--border-soft)] pl-10 pr-4 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/65 outline-none focus:border-[var(--border-warm)]"
             />
           </div>
         )}
 
         {filtered.length === 0 ? (
-          <div className="rounded-[24px] bg-white border border-[var(--border-soft)] p-8 text-center">
-            <UserRound className="w-8 h-8 text-[var(--pastel-peach)] mx-auto mb-2" />
+          <div className="rounded-[24px] bg-[var(--bg-surface)] backdrop-blur-md border border-[var(--border-soft)] p-8 text-center">
+            <UserRound className="w-8 h-8 text-[var(--lumi-gold)] mx-auto mb-2" />
             <p className="text-sm font-semibold text-[var(--text-primary)]">
               {authors.length === 0
                 ? "Nenhum autor cadastrado ainda"
@@ -242,7 +242,7 @@ export function AuthorsManager({
               return (
                 <li
                   key={author.id}
-                  className="rounded-[22px] bg-white border border-[var(--border-soft)] px-4 py-3.5 shadow-[0_4px_14px_rgba(34,48,96,0.03)]"
+                  className="rounded-[22px] bg-[var(--bg-surface)] backdrop-blur-md border border-[var(--border-soft)] px-4 py-3.5 shadow-[0_6px_18px_rgba(0,0,0,0.3)]"
                 >
                   {isEditing ? (
                     <div className="space-y-2.5">
@@ -250,14 +250,14 @@ export function AuthorsManager({
                         type="text"
                         value={editingName}
                         onChange={(e) => setEditingName(e.target.value)}
-                        className="w-full rounded-xl border border-[var(--border-soft)] px-3 py-2 text-sm font-semibold outline-none focus:border-[var(--pastel-indigo)]"
+                        className="w-full rounded-xl bg-black/45 border border-[var(--border-soft)] px-3 py-2 text-sm font-semibold text-[var(--text-primary)] outline-none focus:border-[var(--border-warm)]"
                       />
                       <input
                         type="text"
                         value={editingNotes}
                         placeholder="Observações (opcional)"
                         onChange={(e) => setEditingNotes(e.target.value)}
-                        className="w-full rounded-xl border border-[var(--border-soft)] px-3 py-2 text-xs outline-none focus:border-[var(--pastel-indigo)]"
+                        className="w-full rounded-xl bg-black/45 border border-[var(--border-soft)] px-3 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]/60 outline-none focus:border-[var(--border-warm)]"
                       />
                       <div className="flex justify-end gap-2">
                         <button
@@ -297,7 +297,7 @@ export function AuthorsManager({
                             setEditingNotes(author.notes || "");
                           }}
                           aria-label={`Editar ${author.name}`}
-                          className="p-2 rounded-xl text-[var(--text-secondary)] hover:bg-[var(--pastel-indigo-soft)] hover:text-[var(--pastel-indigo)] transition cursor-pointer"
+                          className="p-2 rounded-xl text-[var(--text-secondary)] hover:bg-[var(--lumi-gold-soft)] hover:text-[var(--lumi-gold)] transition cursor-pointer"
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
@@ -305,7 +305,7 @@ export function AuthorsManager({
                           type="button"
                           onClick={() => handleDelete(author)}
                           aria-label={`Excluir ${author.name}`}
-                          className="p-2 rounded-xl text-[var(--text-secondary)] hover:bg-[var(--pastel-coral-soft)] hover:text-[#C95246] transition cursor-pointer"
+                          className="p-2 rounded-xl text-[var(--text-secondary)] hover:bg-[var(--accent-coral-soft)] hover:text-[var(--accent-coral)] transition cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
