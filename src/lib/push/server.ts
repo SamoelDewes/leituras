@@ -95,45 +95,13 @@ export async function sendPushNotification(
   }
 }
 
-export function buildDailyReminderPayload(params: {
-  fullName?: string | null;
-  streakDays: number;
-  currentBookTitle?: string | null;
-}): PushPayload {
-  const firstName = params.fullName?.trim().split(/\s+/)[0] || "";
-  const greeting = firstName ? `${firstName}, ` : "";
-  const book = params.currentBookTitle?.trim();
+export const DAILY_REMINDER_MESSAGE =
+  "Juro solenemente não fazer nada de bom... além de ler hoje! ⚡📖";
 
-  if (params.streakDays >= 2 && book) {
-    return {
-      title: `🔥 Sequência de ${params.streakDays} dias no Lumi`,
-      body: `${greeting}que tal continuar "${book}" hoje para manter sua sequência viva?`,
-      url: "/leitura",
-      tag: "lumi-daily-reminder",
-    };
-  }
-
-  if (params.streakDays >= 2) {
-    return {
-      title: `🔥 Mantenha sua sequência de ${params.streakDays} dias`,
-      body: `${greeting}você ainda não registrou sua leitura de hoje no Lumi. Reserve uns minutinhos!`,
-      url: "/leitura",
-      tag: "lumi-daily-reminder",
-    };
-  }
-
-  if (book) {
-    return {
-      title: "📖 Hora da leitura — Lumi",
-      body: `${greeting}que tal avançar em "${book}" e marcar seu dia de leitura?`,
-      url: "/leitura",
-      tag: "lumi-daily-reminder",
-    };
-  }
-
+export function buildDailyReminderPayload(): PushPayload {
   return {
-    title: "✨ Lembrete de leitura — Lumi",
-    body: `${greeting}você ainda não registrou sua leitura de hoje. Que tal ler algumas páginas agora?`,
+    title: "Lumi",
+    body: DAILY_REMINDER_MESSAGE,
     url: "/leitura",
     tag: "lumi-daily-reminder",
   };

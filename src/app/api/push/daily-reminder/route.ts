@@ -74,11 +74,7 @@ export const POST = handleSchedule(async (metadata) => {
 
     await Promise.all(
       rows.map(async (row) => {
-        const payload = buildDailyReminderPayload({
-          fullName: row.full_name,
-          streakDays: row.streak_days,
-          currentBookTitle: row.current_book_title,
-        });
+        const payload = buildDailyReminderPayload();
 
         const result = await sendPushNotification(
           {

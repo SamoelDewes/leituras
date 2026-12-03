@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { metric } from "@vercel/functions";
 import { createClient } from "@/lib/supabase/server";
-import { sendPushNotification } from "@/lib/push/server";
+import {
+  DAILY_REMINDER_MESSAGE,
+  sendPushNotification,
+} from "@/lib/push/server";
 
 export async function POST(request: Request) {
   const startedAt = performance.now();
@@ -56,8 +59,8 @@ export async function POST(request: Request) {
     const results = await Promise.all(
       subscriptions.map(async (sub) => {
         const res = await sendPushNotification(sub, {
-          title: "✨ Lumi conectado!",
-          body: "Tudo pronto! Seu lembrete diário de leitura vai chegar por aqui.",
+          title: "Lumi",
+          body: DAILY_REMINDER_MESSAGE,
           url: "/leitura",
           tag: "lumi-test-notification",
         });

@@ -10,8 +10,8 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("push", (event) => {
   let payload = {
-    title: "Lumi — Hora da leitura",
-    body: "Reserve alguns minutinhos para sua leitura de hoje!",
+    title: "Lumi",
+    body: "Juro solenemente não fazer nada de bom... além de ler hoje! ⚡📖",
     url: "/leitura",
     tag: "lumi-reading-reminder",
   };
