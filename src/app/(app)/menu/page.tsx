@@ -3,6 +3,7 @@ import {
   BarChart3,
   BookPlus,
   BookX,
+  Timer,
   UserPlus,
   ChevronRight,
 } from "lucide-react";
@@ -137,6 +138,26 @@ export default async function MenuPage() {
             </div>
           </Link>
         </div>
+
+        <Link
+          href="/leitura?aba=timer"
+          className="flex items-center justify-between rounded-[22px] bg-[var(--bg-surface)] backdrop-blur-md border border-[var(--border-soft)] px-4 py-3.5 shadow-[0_10px_28px_rgba(0,0,0,0.4)] hover:bg-[var(--bg-surface-elevated)] active:scale-[0.99] transition"
+        >
+          <div className="flex items-center gap-3.5">
+            <span className="w-10 h-10 rounded-xl bg-[var(--lumi-gold-soft)] text-[var(--lumi-gold)] flex items-center justify-center">
+              <Timer className="w-5 h-5" />
+            </span>
+            <div>
+              <p className="text-sm font-bold text-[var(--text-primary)]">
+                Temporizador e dias lidos
+              </p>
+              <p className="text-[11px] text-[var(--text-secondary)]">
+                Cronômetro, calendário e sequência diária
+              </p>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-[var(--text-secondary)]" />
+        </Link>
 
         <Link
           href="/perfil"

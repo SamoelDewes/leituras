@@ -3,26 +3,52 @@
 import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Camera, Check, Loader2, Pencil, Star } from "lucide-react";
+import {
+  Camera,
+  Check,
+  ChevronRight,
+  Flame,
+  Loader2,
+  Pencil,
+  Star,
+  Timer,
+} from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { compressImageFile } from "@/lib/image-compression";
-import { formatNumberBR, formatRatingBR } from "@/lib/utils";
-import type { Book, Challenge, Profile } from "@/types/database";
+import {
+  formatDurationPTBR,
+  formatNumberBR,
+  formatRatingBR,
+  getTodayISO,
+} from "@/lib/utils";
+import { computeReadingSummary } from "@/features/reading/reading-stats";
+import type {
+  Book,
+  Challenge,
+  Profile,
+  ReadingDay,
+  ReadingSession,
+} from "@/types/database";
 
 interface ProfileStatsViewProps {
   profile: Profile;
   books: Pick<Book, "id" | "page_count" | "status" | "rating" | "finished_at" | "created_at">[];
   challenges: Pick<Challenge, "id" | "year" | "completed">[];
+  readingDays?: Pick<ReadingDay, "id" | "reading_date" | "minutes_read">[];
+  readingSessions?: Pick<ReadingSession, "id" | "reading_date" | "duration_seconds">[];
 }
 
 export function ProfileStatsView({
   profile: initialProfile,
   books,
   challenges,
+  readingDays = [],
+  readingSessions = [],
 }: ProfileStatsViewProps) {
   const router = useRouter();
   const fileRef = useRef<HTMLInputElement>(null);
 
+  const todayISO = useMemo(() => getTodayISO(), []);
   const currentYear = new Date().getFullYear();
   const availableYears = useMemo(() => {
     const years = new Set<number>([currentYear]);
@@ -37,8 +63,12 @@ export function ProfileStatsView({
     for (const c of challenges) {
       years.add(c.year);
     }
+    for (const d of readingDays) {
+      const y = Number(d.reading_date.slice(0, 4));
+      if (!Number.isNaN(y)) years.add(y);
+    }
     return Array.from(years).sort((a, b) => b - a);
-  }, [books, challenges, currentYear]);
+  }, [books, challenges, readingDays, currentYear]);
 
   const [selectedYear, setSelectedYear] = useState<number>(currentYear);
   const [profile, setProfile] = useState<Profile>(initialProfile);
@@ -72,6 +102,13 @@ export function ProfileStatsView({
     const yearChallenges = challenges.filter((c) => c.year === selectedYear);
     const challengesCompleted = yearChallenges.filter((c) => c.completed).length;
 
+    const reading = computeReadingSummary(
+      readingDays,
+      readingSessions,
+      selectedYear,
+      todayISO
+    );
+
     return {
       booksRead,
       pagesRead,
@@ -79,8 +116,11 @@ export function ProfileStatsView({
       ratedCount: ratedBooks.length,
       challengesCompleted,
       challengesTotal: yearChallenges.length,
+      daysReadInYear: reading.daysReadInYear,
+      currentStreak: reading.currentStreak,
+      yearSeconds: reading.yearSeconds,
     };
-  }, [books, challenges, selectedYear]);
+  }, [books, challenges, readingDays, readingSessions, selectedYear, todayISO]);
 
   async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -408,6 +448,42 @@ export function ProfileStatsView({
             </Link>
           </div>
         </div>
+
+        {/* Card 5: Dias lidos no ano + Sequência + Timer */}
+        <Link
+          href="/leitura"
+          className="flex items-center justify-between gap-3 rounded-[24px] bg-gradient-to-r from-[#231e12]/90 via-[#191713]/90 to-[#141418]/92 backdrop-blur-md border border-white/10 p-4 shadow-[0_12px_28px_rgba(0,0,0,0.45)] active:scale-[0.99] transition"
+        >
+          <div className="space-y-1 min-w-0">
+            <p className="text-xs font-semibold text-[var(--lumi-gold)]">
+              Dias lidos em {selectedYear}
+            </p>
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-3xl font-extrabold leading-none text-[var(--text-primary)] tabular-nums">
+                {stats.daysReadInYear}
+              </span>
+              <span className="text-xs font-medium text-[var(--text-secondary)]">
+                {stats.daysReadInYear === 1 ? "dia marcado" : "dias marcados"}
+              </span>
+            </div>
+            <div className="flex items-center gap-3 pt-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
+              <span className="inline-flex items-center gap-1">
+                <Flame className="w-3.5 h-3.5 text-[var(--lumi-gold)]" />
+                {stats.currentStreak}{" "}
+                {stats.currentStreak === 1 ? "dia seguido" : "dias seguidos"}
+              </span>
+              {stats.yearSeconds > 0 && (
+                <span className="inline-flex items-center gap-1">
+                  <Timer className="w-3.5 h-3.5 text-[var(--accent-amber)]" />
+                  {formatDurationPTBR(stats.yearSeconds)}
+                </span>
+              )}
+            </div>
+          </div>
+          <span className="w-9 h-9 rounded-full bg-[var(--lumi-gold-soft)] text-[var(--lumi-gold)] flex items-center justify-center shrink-0">
+            <ChevronRight className="w-4 h-4" />
+          </span>
+        </Link>
       </section>
     </div>
   );

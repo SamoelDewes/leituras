@@ -8,18 +8,31 @@ export default async function PerfilPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const [{ data: profileRow }, { data: books }, { data: challenges }] =
-    await Promise.all([
-      supabase.from("profiles").select("*").eq("id", user!.id).maybeSingle(),
-      supabase
-        .from("books")
-        .select("id, page_count, status, rating, finished_at, created_at")
-        .eq("user_id", user!.id),
-      supabase
-        .from("challenges")
-        .select("id, year, completed")
-        .eq("user_id", user!.id),
-    ]);
+  const [
+    { data: profileRow },
+    { data: books },
+    { data: challenges },
+    { data: readingDays },
+    { data: readingSessions },
+  ] = await Promise.all([
+    supabase.from("profiles").select("*").eq("id", user!.id).maybeSingle(),
+    supabase
+      .from("books")
+      .select("id, page_count, status, rating, finished_at, created_at")
+      .eq("user_id", user!.id),
+    supabase
+      .from("challenges")
+      .select("id, year, completed")
+      .eq("user_id", user!.id),
+    supabase
+      .from("reading_days")
+      .select("id, reading_date, minutes_read")
+      .eq("user_id", user!.id),
+    supabase
+      .from("reading_sessions")
+      .select("id, reading_date, duration_seconds")
+      .eq("user_id", user!.id),
+  ]);
 
   const fallbackProfile: Profile = {
     id: user!.id,
@@ -39,6 +52,8 @@ export default async function PerfilPage() {
       profile={(profileRow as Profile | null) ?? fallbackProfile}
       books={books ?? []}
       challenges={challenges ?? []}
+      readingDays={readingDays ?? []}
+      readingSessions={readingSessions ?? []}
     />
   );
 }

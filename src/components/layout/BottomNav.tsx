@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutGrid, UserRound } from "lucide-react";
+import { LayoutGrid, Timer, UserRound } from "lucide-react";
 import {
   BookshelfIcon,
   ChallengesFlagBookIcon,
@@ -14,6 +14,11 @@ const NAV_ITEMS = [
     href: "/estante",
     label: "Estante",
     icon: BookshelfIcon,
+  },
+  {
+    href: "/leitura",
+    label: "Leitura",
+    icon: Timer,
   },
   {
     href: "/desafios",
@@ -41,7 +46,7 @@ export function BottomNav() {
       className="fixed bottom-0 inset-x-0 z-40 pointer-events-none"
     >
       <div className="mx-auto max-w-md px-3 pb-2 safe-bottom">
-        <div className="pointer-events-auto flex items-center justify-around rounded-[28px] bg-[#121216]/88 backdrop-blur-xl border border-white/10 shadow-[0_12px_36px_rgba(0,0,0,0.65)] px-2 py-1.5">
+        <div className="pointer-events-auto flex items-center justify-between gap-1 rounded-[28px] bg-[#121216]/88 backdrop-blur-xl border border-white/10 shadow-[0_12px_36px_rgba(0,0,0,0.65)] px-1.5 py-1.5">
           {NAV_ITEMS.map((item) => {
             const isActive =
               pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -52,14 +57,14 @@ export function BottomNav() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-0.5 rounded-2xl px-4 py-1.5 transition-all duration-200 min-w-[68px]",
+                  "flex-1 flex flex-col items-center justify-center gap-0.5 rounded-2xl px-1.5 py-1.5 transition-all duration-200 min-w-0",
                   isActive
                     ? "bg-[var(--lumi-gold-soft)] text-[var(--lumi-gold)]"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 )}
               >
-                <Icon className="w-[22px] h-[22px]" />
-                <span className="text-[11px] font-semibold tracking-tight">
+                <Icon className="w-[21px] h-[21px]" />
+                <span className="text-[10.5px] font-semibold tracking-tight truncate">
                   {item.label}
                 </span>
               </Link>

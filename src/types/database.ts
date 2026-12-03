@@ -64,3 +64,27 @@ export interface YearlyStats {
   challenges_completed: number;
   challenges_total: number;
 }
+
+export interface ReadingDay {
+  id: string;
+  user_id: string;
+  reading_date: string; // YYYY-MM-DD
+  minutes_read: number;
+  created_at: string;
+}
+
+export interface ReadingSession {
+  id: string;
+  user_id: string;
+  book_id: string | null;
+  reading_date: string; // YYYY-MM-DD
+  duration_seconds: number;
+  started_at: string;
+  ended_at: string;
+  created_at: string;
+  book?: {
+    id: string;
+    title: string;
+    cover_url: string | null;
+  } | null;
+}
