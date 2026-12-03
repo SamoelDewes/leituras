@@ -16,6 +16,7 @@ import {
 import { createClient } from "@/lib/supabase/client";
 import { cn, formatNumberBR, getTodayISO } from "@/lib/utils";
 import { StarRating } from "@/components/ui/StarRating";
+import { BookStatusRibbon } from "@/features/books/BookStatusRibbon";
 import type { Book, BookStatus } from "@/types/database";
 
 interface BookDetailClientProps {
@@ -94,7 +95,7 @@ export function BookDetailClient({ initialBook }: BookDetailClientProps) {
     if (book.status === "abandoned") {
       await patchBook(
         { status: "unread", abandoned_at: null },
-        "Livro devolvido para a Estante."
+        "Livro marcado como não lido."
       );
     } else {
       await patchBook(
@@ -103,7 +104,7 @@ export function BookDetailClient({ initialBook }: BookDetailClientProps) {
           abandoned_at: getTodayISO(),
           finished_at: null,
         },
-        'Movido para a aba "Abandonados".'
+        'Marcado como "Abandonado"! O selo já está na capa.'
       );
     }
   }
@@ -149,11 +150,7 @@ export function BookDetailClient({ initialBook }: BookDetailClientProps) {
             </div>
           )}
 
-          {book.status === "read" && (
-            <div className="absolute top-[14px] -right-[28px] w-[104px] rotate-45 bg-[var(--badge-read)] text-white text-[11px] font-extrabold tracking-wide text-center py-0.5 shadow-md">
-              Lido
-            </div>
-          )}
+          <BookStatusRibbon status={book.status} size="md" />
         </div>
 
         <span
@@ -251,12 +248,12 @@ export function BookDetailClient({ initialBook }: BookDetailClientProps) {
           {book.status === "abandoned" ? (
             <>
               <RotateCcw className="w-4 h-4" />
-              Voltar para a Estante
+              Remover selo &ldquo;Abandonado&rdquo;
             </>
           ) : (
             <>
               <BookX className="w-4 h-4" />
-              Mover para Abandonados
+              Marcar como &ldquo;Abandonado&rdquo;
             </>
           )}
         </button>

@@ -14,6 +14,7 @@ import { createClient } from "@/lib/supabase/client";
 import { compressImageFile } from "@/lib/image-compression";
 import { cn, getTodayISO } from "@/lib/utils";
 import { StarRating } from "@/components/ui/StarRating";
+import { BookStatusRibbon } from "@/features/books/BookStatusRibbon";
 import type { Author, Book, BookStatus } from "@/types/database";
 
 interface BookFormProps {
@@ -237,11 +238,7 @@ export function BookForm({
                 alt="Prévia da capa"
                 className="w-full h-full object-cover"
               />
-              {status === "read" && (
-                <div className="absolute top-2.5 -right-7 rotate-45 bg-[var(--badge-read)] text-white text-[10px] font-bold tracking-wide px-8 py-0.5 shadow-sm">
-                  Lido
-                </div>
-              )}
+              <BookStatusRibbon status={status} size="md" />
               <span className="absolute inset-x-0 bottom-0 bg-[#223060]/70 text-white text-[11px] font-semibold py-1.5 text-center">
                 Trocar capa
               </span>

@@ -29,7 +29,6 @@ export function BookshelfView({
   const [search, setSearch] = useState("");
 
   const counts = useMemo(() => {
-    const active = initialBooks.filter((b) => b.status !== "abandoned");
     const read = initialBooks.filter((b) => b.status === "read");
     const unread = initialBooks.filter(
       (b) => b.status === "unread" || b.status === "reading"
@@ -38,7 +37,7 @@ export function BookshelfView({
     const totalPagesRead = read.reduce((acc, b) => acc + (b.page_count || 0), 0);
 
     return {
-      todos: active.length,
+      todos: initialBooks.length,
       lidos: read.length,
       "nao-lidos": unread.length,
       abandonados: abandoned.length,
@@ -50,7 +49,6 @@ export function BookshelfView({
     const q = search.trim().toLowerCase();
 
     return initialBooks.filter((book) => {
-      if (activeTab === "todos" && book.status === "abandoned") return false;
       if (activeTab === "lidos" && book.status !== "read") return false;
       if (
         activeTab === "nao-lidos" &&
@@ -141,7 +139,7 @@ export function BookshelfView({
                     ? tab.id === "lidos"
                       ? "bg-[var(--badge-read)] text-white border-transparent shadow-xs"
                       : tab.id === "abandonados"
-                        ? "bg-[#6F7896] text-white border-transparent shadow-xs"
+                        ? "bg-[var(--badge-abandoned)] text-white border-transparent shadow-xs"
                         : "bg-[var(--pastel-indigo)] text-white border-transparent shadow-xs"
                     : "bg-white text-[var(--text-secondary)] border-[var(--border-soft)] hover:text-[var(--text-primary)]"
                 )}

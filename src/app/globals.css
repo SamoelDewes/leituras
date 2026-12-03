@@ -20,7 +20,8 @@
 
   /* Badges e avaliações */
   --badge-read: #34b37e;
-  --badge-abandoned: #8e95ab;
+  --badge-unread: #5b67a2;
+  --badge-abandoned: #6f7896;
   --star-gold: #f5b942;
 }
 
