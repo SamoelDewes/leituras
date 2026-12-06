@@ -1990,35 +1990,40 @@ function stepCat(cat: CatState, other: CatState, dt: number, width: number) {
             cat.autoTimer = randRange(LAZY_DURATIONS.sit);
           }
         }
-      } else if (cat.autoStage === "sit") {
-        const roll = Math.random();
-        if (roll < 0.45) {
-          cat.autoStage = "sleep";
-          cat.autoTimer = randRange(LAZY_DURATIONS.sleep);
-        } else if (roll < 0.65) {
-          cat.autoStage = "stretch";
-          cat.autoTimer = randRange(LAZY_DURATIONS.stretch);
-        } else {
+      } else {
+        const startWalk = () => {
           cat.autoStage = "walk";
           cat.autoTimer = randRange(LAZY_DURATIONS.walk);
           if (cat.x > cat.maxX - 45) cat.dir = -1;
           else if (cat.x < cat.minX + 45) cat.dir = 1;
-        }
-      } else if (cat.autoStage === "stretch") {
-        if (Math.random() < 0.55) {
-          cat.autoStage = "sleep";
-          cat.autoTimer = randRange(LAZY_DURATIONS.sleep);
+          else cat.dir = Math.random() < 0.5 ? 1 : -1;
+        };
+
+        if (cat.autoStage === "sit") {
+          const roll = Math.random();
+          if (roll < 0.45) {
+            cat.autoStage = "sleep";
+            cat.autoTimer = randRange(LAZY_DURATIONS.sleep);
+          } else if (roll < 0.65) {
+            cat.autoStage = "stretch";
+            cat.autoTimer = randRange(LAZY_DURATIONS.stretch);
+          } else {
+            startWalk();
+          }
+        } else if (cat.autoStage === "stretch") {
+          if (Math.random() < 0.55) {
+            cat.autoStage = "sleep";
+            cat.autoTimer = randRange(LAZY_DURATIONS.sleep);
+          } else {
+            startWalk();
+          }
         } else {
-          cat.autoStage = "walk";
-          cat.autoTimer = randRange(LAZY_DURATIONS.walk);
-        }
-      } else {
-        if (Math.random() < 0.5) {
-          cat.autoStage = "stretch";
-          cat.autoTimer = randRange(LAZY_DURATIONS.stretch);
-        } else {
-          cat.autoStage = "walk";
-          cat.autoTimer = randRange(LAZY_DURATIONS.walk);
+          if (Math.random() < 0.5) {
+            cat.autoStage = "stretch";
+            cat.autoTimer = randRange(LAZY_DURATIONS.stretch);
+          } else {
+            startWalk();
+          }
         }
       }
     }
@@ -2125,27 +2130,6 @@ export function BottomNavCats({
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const cats: [CatState, CatState] = [
-      createCatState(CAT_PROFILES.ginger, {
-        x: 98,
-        dir: 1,
-        autoStage: "walk",
-        autoTimer: 3.8,
-        walkPhase: 0.15,
-        timeOffset: 0.0,
-        stepOffset: 0,
-      }),
-      createCatState(CAT_PROFILES.fluffy, {
-        x: 266,
-        dir: -1,
-        autoStage: "sit",
-        autoTimer: 6.2,
-        walkPhase: 0.62,
-        timeOffset: 2.3,
-        stepOffset: 2,
-      }),
-    ];
-
     const syncCanvasMetrics = () => {
       const rect = canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -2159,6 +2143,66 @@ export function BottomNavCats({
       }
       metricsRef.current = { width, height, dpr };
     };
+
+    syncCanvasMetrics();
+
+    const pickInitialPose = (): PoseKey => {
+      const r = Math.random();
+      if (r < 0.35) return "sleep";
+      if (r < 0.7) return "sit";
+      if (r < 0.95) return "walk";
+      return "stretch";
+    };
+
+    const pickInitialPositions = (width: number): [number, number] => {
+      const minBound = 46;
+      const maxBound = Math.max(130, width - 46);
+      const span = Math.max(20, maxBound - minBound);
+      for (let attempt = 0; attempt < 12; attempt++) {
+        const a = minBound + Math.random() * span;
+        const b = minBound + Math.random() * span;
+        if (Math.abs(a - b) >= 72) {
+          return [a, b];
+        }
+      }
+      const leftSpot = minBound + span * (0.12 + Math.random() * 0.18);
+      const rightSpot = minBound + span * (0.7 + Math.random() * 0.18);
+      return Math.random() < 0.5
+        ? [leftSpot, rightSpot]
+        : [rightSpot, leftSpot];
+    };
+
+    const pickInitialDir = (x: number, width: number): 1 | -1 => {
+      if (x < 48) return 1;
+      if (x > width - 48) return -1;
+      return Math.random() < 0.5 ? 1 : -1;
+    };
+
+    const initWidth = metricsRef.current.width || 366;
+    const [xGinger, xFluffy] = pickInitialPositions(initWidth);
+    const poseGinger = pickInitialPose();
+    const poseFluffy = pickInitialPose();
+
+    const cats: [CatState, CatState] = [
+      createCatState(CAT_PROFILES.ginger, {
+        x: xGinger,
+        dir: pickInitialDir(xGinger, initWidth),
+        autoStage: poseGinger,
+        autoTimer: randRange(LAZY_DURATIONS[poseGinger]),
+        walkPhase: Math.random(),
+        timeOffset: Math.random() * 6,
+        stepOffset: Math.floor(Math.random() * 5),
+      }),
+      createCatState(CAT_PROFILES.fluffy, {
+        x: xFluffy,
+        dir: pickInitialDir(xFluffy, initWidth),
+        autoStage: poseFluffy,
+        autoTimer: randRange(LAZY_DURATIONS[poseFluffy]),
+        walkPhase: Math.random(),
+        timeOffset: Math.random() * 6,
+        stepOffset: Math.floor(Math.random() * 5),
+      }),
+    ];
 
     const renderFrame = () => {
       const ctx = canvas.getContext("2d");
@@ -2243,8 +2287,6 @@ export function BottomNavCats({
         chosen.autoStage = "walk";
       }
     };
-
-    syncCanvasMetrics();
 
     const mql = window.matchMedia("(prefers-reduced-motion: reduce)");
     let rafId = 0;
