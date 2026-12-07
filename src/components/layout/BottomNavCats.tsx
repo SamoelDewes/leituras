@@ -7,7 +7,9 @@ interface BottomNavCatsProps {
   tabCount: number;
 }
 
-type PoseKey = "walk" | "sit" | "stretch" | "sleep";
+type LazyPoseKey = "walk" | "sit" | "stretch" | "sleep";
+type PoseKey = LazyPoseKey | "play" | "tumble";
+type YarnColorKey = "coral" | "gold" | "mint";
 
 interface Vec2 {
   x: number;
@@ -23,6 +25,30 @@ interface CatParticle {
   life: number;
   maxLife: number;
   scale: number;
+}
+
+interface YarnPalette {
+  light: string;
+  mid: string;
+  dark: string;
+  strandLight: string;
+  strandDark: string;
+  rim: string;
+}
+
+interface YarnState {
+  active: boolean;
+  opacity: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  angle: number;
+  radiusCanon: number;
+  activeTimer: number;
+  cooldown: number;
+  colorKey: YarnColorKey;
+  trail: Vec2[];
 }
 
 interface CatProfile {
@@ -77,6 +103,13 @@ interface CatState {
   autoStepCount: number;
   greetTimer: number;
   greetCooldown: number;
+  tumbleActive: boolean;
+  tumbleProgress: number;
+  tumblePause: number;
+  tumbleSparkled: boolean;
+  batPhase: number;
+  batCooldown: number;
+  batStruck: boolean;
   weights: Record<PoseKey, number>;
   blinkAmount: number;
   blinkTimer: number;
@@ -106,11 +139,38 @@ const SHOW_RIM = true;
 const SHOW_PARTICLES = true;
 const GROUND_PAW_Y = -1.65;
 
-const LAZY_DURATIONS: Record<PoseKey, [number, number]> = {
+const LAZY_DURATIONS: Record<LazyPoseKey, [number, number]> = {
   walk: [3.0, 5.4],
   sit: [5.5, 9.0],
   stretch: [3.8, 5.0],
   sleep: [7.5, 13.0],
+};
+
+const YARN_COLORS: Record<YarnColorKey, YarnPalette> = {
+  coral: {
+    light: "#f6a59c",
+    mid: "#e87d72",
+    dark: "#a6453c",
+    strandLight: "rgba(255, 224, 218, 0.72)",
+    strandDark: "rgba(105, 30, 24, 0.56)",
+    rim: "rgba(255, 204, 196, 0.78)",
+  },
+  gold: {
+    light: "#fff0ad",
+    mid: "#f5d565",
+    dark: "#ad801e",
+    strandLight: "rgba(255, 250, 224, 0.78)",
+    strandDark: "rgba(128, 86, 12, 0.55)",
+    rim: "rgba(255, 238, 165, 0.8)",
+  },
+  mint: {
+    light: "#8be6bf",
+    mid: "#38c186",
+    dark: "#176b48",
+    strandLight: "rgba(218, 255, 238, 0.72)",
+    strandDark: "rgba(11, 68, 43, 0.58)",
+    rim: "rgba(165, 245, 210, 0.75)",
+  },
 };
 
 const CAT_PROFILES: Record<"ginger" | "fluffy", CatProfile> = {
@@ -196,7 +256,7 @@ function createCatState(
   init: {
     x: number;
     dir: 1 | -1;
-    autoStage: PoseKey;
+    autoStage: LazyPoseKey;
     autoTimer: number;
     walkPhase: number;
     timeOffset: number;
@@ -221,11 +281,20 @@ function createCatState(
     autoStepCount: init.stepOffset,
     greetTimer: 0,
     greetCooldown: 0,
+    tumbleActive: false,
+    tumbleProgress: 0,
+    tumblePause: 0,
+    tumbleSparkled: false,
+    batPhase: 0,
+    batCooldown: 0,
+    batStruck: false,
     weights: {
       walk: init.autoStage === "walk" ? 1 : 0,
       sit: init.autoStage === "sit" ? 1 : 0,
       stretch: init.autoStage === "stretch" ? 1 : 0,
       sleep: init.autoStage === "sleep" ? 1 : 0,
+      play: 0,
+      tumble: 0,
     },
     blinkAmount: 0,
     blinkTimer: 1.5 + Math.random() * 2.8,
@@ -240,6 +309,30 @@ function createCatState(
     tailHistoryTilt: 0,
     particles: [],
     zzzTimer: 0.4 + Math.random() * 0.8,
+  };
+}
+
+function createYarnState(width: number): YarnState {
+  const cx = Math.max(40, width * 0.5);
+  return {
+    active: false,
+    opacity: 0,
+    x: cx,
+    y: 0,
+    vx: 58,
+    vy: 0,
+    angle: 0,
+    radiusCanon: 6.2,
+    activeTimer: 0,
+    cooldown: 7.5 + Math.random() * 5,
+    colorKey: "coral",
+    trail: [
+      { x: cx, y: 1 },
+      { x: cx - 3, y: 0.8 },
+      { x: cx - 6, y: 0.4 },
+      { x: cx - 9, y: 0.9 },
+      { x: cx - 12, y: 0.3 },
+    ],
   };
 }
 
@@ -334,6 +427,335 @@ function spawnSleepZ(cat: CatState) {
     maxLife: 1.9,
     scale: 0.78 + Math.random() * 0.3,
   });
+}
+
+function spawnPlaySparkles(
+  cat: CatState,
+  ox: number,
+  oy: number,
+  count = 3
+) {
+  if (!SHOW_PARTICLES) return;
+  for (let i = 0; i < count; i++) {
+    cat.particles.push({
+      kind: "sparkle",
+      ox: ox + (Math.random() - 0.5) * 14,
+      oy: oy - Math.random() * 6,
+      vx: (Math.random() - 0.5) * 14,
+      vy: -14 - Math.random() * 10,
+      life: 0,
+      maxLife: 0.72 + Math.random() * 0.35,
+      scale: 0.68 + Math.random() * 0.32,
+    });
+  }
+}
+
+function triggerTumble(cat: CatState, delayPause = 0) {
+  if (cat.x > cat.maxX - 58) cat.dir = -1;
+  else if (cat.x < cat.minX + 58) cat.dir = 1;
+  cat.tumbleActive = true;
+  cat.tumbleProgress = 0;
+  cat.tumblePause = delayPause;
+  cat.tumbleSparkled = false;
+  cat.userTargetX = null;
+  cat.greetTimer = 0;
+  cat.batPhase = 0;
+  cat.batStruck = false;
+}
+
+function pickYarnColor(): YarnColorKey {
+  const r = Math.random();
+  if (r < 0.65) return "coral";
+  if (r < 0.85) return "gold";
+  return "mint";
+}
+
+function spawnYarn(
+  yarn: YarnState,
+  width: number,
+  startX?: number,
+  dirHint?: 1 | -1,
+  duration?: number
+) {
+  const yMin = 30;
+  const yMax = Math.max(140, width - 30);
+  const dir: 1 | -1 = dirHint || (Math.random() < 0.5 ? 1 : -1);
+  yarn.active = true;
+  yarn.colorKey = pickYarnColor();
+  yarn.x = clamp(
+    startX !== undefined ? startX : width * (0.38 + Math.random() * 0.24),
+    yMin,
+    yMax
+  );
+  yarn.y = 14;
+  yarn.vx = dir * (58 + Math.random() * 28);
+  yarn.vy = 26;
+  yarn.activeTimer = duration ?? 9.0 + Math.random() * 4.5;
+  const scalePx = CAT_HEIGHT_PX / 46;
+  const seg = 4.2 * scalePx;
+  yarn.trail = [];
+  for (let i = 0; i < 5; i++) {
+    yarn.trail.push({
+      x: yarn.x - dir * (i + 1) * seg,
+      y: i === 0 ? 4 : 0.6,
+    });
+  }
+}
+
+function batYarn(
+  cat: CatState,
+  other: CatState,
+  yarn: YarnState,
+  width: number,
+  impulseScale = 1
+) {
+  let targetDir: 1 | -1 = cat.dir;
+  if (yarn.x < 54) {
+    targetDir = 1;
+  } else if (yarn.x > width - 54) {
+    targetDir = -1;
+  } else if (
+    other.activePose !== "sleep" &&
+    Math.abs(other.x - cat.x) > 42
+  ) {
+    targetDir = other.x >= cat.x ? 1 : -1;
+  }
+  cat.dir = targetDir;
+  const speedFactor = clamp(SPEED_MUL * 1.45, 0.72, 1.4);
+  yarn.vx = targetDir * (96 + Math.random() * 48) * speedFactor * impulseScale;
+  yarn.vy = (54 + Math.random() * 42) * impulseScale;
+  yarn.active = true;
+  if (yarn.activeTimer < 3.0) {
+    yarn.activeTimer = 4.5;
+  }
+  spawnPlaySparkles(cat, 18 * cat.facingScale, -7, 2);
+}
+
+function stepYarn(
+  yarn: YarnState,
+  dt: number,
+  width: number,
+  globalTime: number
+) {
+  const wantVisible = yarn.active;
+  yarn.opacity = lerp(
+    yarn.opacity,
+    wantVisible ? 1 : 0,
+    Math.min(1, dt * (wantVisible ? 8.5 : 3.2))
+  );
+
+  if (yarn.active) {
+    yarn.activeTimer -= dt * Math.max(0.55, SPEED_MUL);
+    if (yarn.activeTimer <= 0) {
+      yarn.active = false;
+      yarn.cooldown = 14 + Math.random() * 10;
+    }
+  } else {
+    yarn.cooldown = Math.max(0, yarn.cooldown - dt * Math.max(0.6, SPEED_MUL));
+  }
+
+  if (yarn.opacity <= 0.01 && !yarn.active) return;
+
+  const tDt =
+    dt * lerp(0.72, 1.35, clamp((SPEED_MUL - 0.2) / 1.3, 0, 1));
+  const scalePx = CAT_HEIGHT_PX / 46;
+  const radiusPx = Math.max(3, yarn.radiusCanon * scalePx);
+  const minX = 28;
+  const maxX = Math.max(140, width - 28);
+
+  yarn.vy -= 420 * tDt;
+  yarn.x += yarn.vx * tDt;
+  yarn.y += yarn.vy * tDt;
+
+  if (yarn.y <= 0) {
+    yarn.y = 0;
+    if (yarn.vy < -22) {
+      yarn.vy = -yarn.vy * 0.46;
+    } else {
+      yarn.vy = 0;
+    }
+    yarn.vx *= Math.exp(-1.35 * tDt);
+  } else {
+    yarn.vx *= Math.exp(-0.22 * tDt);
+  }
+
+  if (yarn.x <= minX) {
+    yarn.x = minX;
+    yarn.vx = Math.abs(yarn.vx) * 0.74 + 14;
+  } else if (yarn.x >= maxX) {
+    yarn.x = maxX;
+    yarn.vx = -Math.abs(yarn.vx) * 0.74 - 14;
+  }
+
+  yarn.angle += (yarn.vx * tDt) / radiusPx;
+
+  const segLen = 4.2 * scalePx;
+  const anchorDir = Math.abs(yarn.vx) > 2 ? Math.sign(yarn.vx) : 1;
+  const t0x = yarn.x - anchorDir * radiusPx * 0.35;
+  const t0y = Math.max(0.7, yarn.y + radiusPx * 0.14);
+  if (yarn.trail.length !== 5) {
+    yarn.trail = Array.from({ length: 5 }, (_, i) => ({
+      x: t0x - anchorDir * (i + 1) * segLen,
+      y: 0.6,
+    }));
+  }
+  yarn.trail[0].x = lerp(yarn.trail[0].x, t0x, Math.min(1, dt * 18));
+  yarn.trail[0].y = lerp(yarn.trail[0].y, t0y, Math.min(1, dt * 18));
+  for (let i = 1; i < yarn.trail.length; i++) {
+    const prev = yarn.trail[i - 1];
+    const cur = yarn.trail[i];
+    const wave = Math.sin(globalTime * 4.5 + i * 1.15) * 0.65 * scalePx;
+    const restY = Math.max(
+      0.5 * scalePx,
+      prev.y * 0.25 + wave + 0.5 * scalePx
+    );
+    const dx = cur.x - prev.x;
+    const dy = cur.y - prev.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    if (dist > segLen) {
+      const k = segLen / dist;
+      cur.x = prev.x + dx * k;
+      cur.y = lerp(prev.y + dy * k, restY, Math.min(1, dt * 7));
+    } else {
+      cur.y = lerp(cur.y, restY, Math.min(1, dt * 7));
+    }
+  }
+}
+
+function drawYarnBall(
+  ctx: CanvasRenderingContext2D,
+  drawX: number,
+  groundY: number,
+  elevationCanon: number,
+  scalePx: number,
+  yarn: YarnState,
+  showRim: boolean,
+  phoneScale: number
+) {
+  if (yarn.opacity <= 0.01) return;
+  const pal = YARN_COLORS[yarn.colorKey] || YARN_COLORS.coral;
+  const microBoost =
+    scalePx < 0.7 ? clamp(0.75 / Math.max(0.28, scalePx), 1, 1.85) : 1;
+  const R = yarn.radiusCanon;
+
+  ctx.save();
+  ctx.globalAlpha = clamp(yarn.opacity, 0, 1);
+  ctx.translate(drawX, groundY);
+  ctx.scale(scalePx, scalePx);
+
+  const liftFactor = clamp(elevationCanon / 18, 0, 1);
+  const shadowRx = R * lerp(1.12, 0.65, liftFactor);
+  const shadowAlpha = lerp(0.48, 0.14, liftFactor);
+  const shGrad = ctx.createRadialGradient(0, 0, 0.5, 0, 0, shadowRx);
+  shGrad.addColorStop(0, `rgba(0, 0, 0, ${shadowAlpha.toFixed(2)})`);
+  shGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = shGrad;
+  ctx.beginPath();
+  ctx.ellipse(0, 0.1, shadowRx, 1.45, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (yarn.trail.length >= 2) {
+    const pts = yarn.trail.map((pt) => ({
+      x: (pt.x - yarn.x) / Math.max(0.1, phoneScale),
+      y: -pt.y / Math.max(0.1, phoneScale),
+    }));
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = pal.dark;
+    ctx.lineWidth = 1.45 * microBoost;
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) {
+      const p0 = pts[i - 1];
+      const p1 = pts[i];
+      ctx.quadraticCurveTo(
+        p0.x,
+        p0.y,
+        (p0.x + p1.x) * 0.5,
+        (p0.y + p1.y) * 0.5
+      );
+    }
+    const last = pts[pts.length - 1];
+    ctx.lineTo(last.x, last.y);
+    ctx.stroke();
+
+    ctx.strokeStyle = pal.mid;
+    ctx.lineWidth = 0.95 * microBoost;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  const cy = -R - elevationCanon;
+  ctx.translate(0, cy);
+  ctx.rotate(yarn.angle);
+
+  ctx.beginPath();
+  ctx.arc(0, 0, R, 0, Math.PI * 2);
+  const ballGrad = ctx.createRadialGradient(
+    -R * 0.34,
+    -R * 0.36,
+    R * 0.15,
+    0,
+    0,
+    R * 1.05
+  );
+  ballGrad.addColorStop(0, pal.light);
+  ballGrad.addColorStop(0.55, pal.mid);
+  ballGrad.addColorStop(1, pal.dark);
+  ctx.fillStyle = ballGrad;
+  ctx.fill();
+
+  ctx.save();
+  ctx.clip();
+  const strandSpecs = [
+    { rot: -0.78, rx: R * 1.15, ry: R * 0.42, dy: -1.1 },
+    { rot: 0.42, rx: R * 1.15, ry: R * 0.48, dy: 0.4 },
+    { rot: 1.35, rx: R * 1.1, ry: R * 0.36, dy: -0.5 },
+    { rot: -0.15, rx: R * 1.08, ry: R * 0.28, dy: 1.5 },
+  ];
+  for (const sp of strandSpecs) {
+    ctx.save();
+    ctx.rotate(sp.rot);
+    ctx.strokeStyle = pal.strandDark;
+    ctx.lineWidth = 0.85 * microBoost;
+    ctx.beginPath();
+    ctx.ellipse(0, sp.dy, sp.rx, sp.ry, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = pal.strandLight;
+    ctx.lineWidth = 0.48 * microBoost;
+    ctx.beginPath();
+    ctx.ellipse(
+      0,
+      sp.dy - 0.55,
+      sp.rx * 0.96,
+      sp.ry * 0.9,
+      0,
+      0,
+      Math.PI * 2
+    );
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
+
+  if (showRim) {
+    ctx.strokeStyle = pal.rim;
+    ctx.lineWidth = 0.78 * microBoost;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(0, 0, R - 0.35, -Math.PI * 0.85, -Math.PI * 0.25);
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle = "rgba(18, 10, 12, 0.28)";
+  ctx.lineWidth = 0.55 * microBoost;
+  ctx.beginPath();
+  ctx.arc(0, 0, R, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.restore();
 }
 
 function drawOrganicLimb(
@@ -1089,11 +1511,110 @@ function drawDetailedCat(
           backDip: 0,
         };
 
+  const batP = clamp(cat.batPhase, 0, 1);
+  const batRaise =
+    batP < 0.34
+      ? smoothstep(batP / 0.34)
+      : batP < 0.64
+        ? 1
+        : 1 - smoothstep((batP - 0.64) / 0.36);
+  const batSwipe =
+    batP >= 0.3 && batP <= 0.72
+      ? Math.sin(((batP - 0.3) / 0.42) * Math.PI)
+      : 0;
+  const playCrouch = Math.sin(tLocal * 4.2) * 0.45 + batRaise * 0.7;
+  const playGaitAmp =
+    clamp(w.play, 0, 1) * clamp(moveRatio * 1.45, 0, 1) * (1 - batRaise * 0.85);
+  const playPose = {
+    hipX: -12.6,
+    hipY: -18.8 + playCrouch * 0.5 + breath * 0.2,
+    shoulderX: 10.6 + batSwipe * 1.6,
+    shoulderY: -14.8 + playCrouch * 0.65 - batSwipe * 0.6 + breath * 0.25,
+    headX: 18.2 + batSwipe * 1.1,
+    headY: -21.2 + playCrouch * 0.55 + breath * 0.2,
+    headPitch: 0.24 - batRaise * 0.08 + cat.petIntensity * -0.1,
+    flPawX: 10.8 + pFL.x * playGaitAmp * 0.8,
+    flPawY: GROUND_PAW_Y + pFL.y * playGaitAmp * 0.7,
+    flLift: pFL.swing * playGaitAmp,
+    frPawX: lerp(
+      13.2 + pFR.x * playGaitAmp * 0.8,
+      18.6 + batSwipe * 5.4,
+      Math.max(batRaise, batSwipe)
+    ),
+    frPawY: lerp(
+      GROUND_PAW_Y + pFR.y * playGaitAmp * 0.7,
+      -11.4 + batSwipe * 4.4,
+      Math.max(batRaise, batSwipe)
+    ),
+    frLift: Math.max(pFR.swing * playGaitAmp, batRaise * 0.95),
+    blPawX: -13.6 + pBL.x * playGaitAmp * 0.85,
+    blPawY: GROUND_PAW_Y + pBL.y * playGaitAmp * 0.75,
+    blLift: pBL.swing * playGaitAmp,
+    brPawX: -12.4 + pBR.x * playGaitAmp * 0.85,
+    brPawY: GROUND_PAW_Y + pBR.y * playGaitAmp * 0.75,
+    brLift: pBR.swing * playGaitAmp,
+    backDip: 0.22 + batRaise * 0.14,
+  };
+
+  const tp = clamp(cat.tumbleProgress, 0, 1);
+  let tumbleRollAngle = 0;
+  let tumbleHopY = 0;
+  let tumbleTuck = 0;
+  let tumbleLandSquash = 0;
+  let tumbleMotionAlpha = 0;
+  if (w.tumble > 0.02) {
+    if (tp < 0.22) {
+      const u = smoothstep(tp / 0.22);
+      tumbleTuck = u * 0.88;
+      tumbleRollAngle = u * 0.22;
+      tumbleHopY = -1.6 * u;
+    } else if (tp < 0.78) {
+      const u = (tp - 0.22) / 0.56;
+      const eased = smoothstep(u);
+      tumbleTuck = 1.0;
+      tumbleRollAngle = lerp(0.22, Math.PI * 2, eased);
+      tumbleHopY = -1.6 * (1 - u) - 6.2 * Math.sin(u * Math.PI);
+      tumbleMotionAlpha = Math.sin(u * Math.PI);
+    } else {
+      const u = smoothstep((tp - 0.78) / 0.22);
+      tumbleTuck = 1 - u;
+      tumbleRollAngle = Math.PI * 2;
+      tumbleLandSquash = Math.sin(u * Math.PI);
+    }
+  }
+  const crouchAmt = tp < 0.22 ? smoothstep(tp / 0.22) : 0;
+  const tumblePose = {
+    hipX: lerp(-12.2, -5.6, tumbleTuck),
+    hipY: lerp(-18.2 + tumbleLandSquash * 2.2, -14.0, tumbleTuck) - crouchAmt * 1.2,
+    shoulderX: lerp(9.8, 4.4, tumbleTuck),
+    shoulderY: lerp(-17.8 + tumbleLandSquash * 2.6, -13.6, tumbleTuck) + crouchAmt * 2.2,
+    headX: lerp(17.0, 5.2, tumbleTuck),
+    headY: lerp(-25.8 + tumbleLandSquash * 2.2, -13.6, tumbleTuck) + crouchAmt * 1.8,
+    headPitch: lerp(0.06 + tumbleLandSquash * 0.08, 0.74, tumbleTuck),
+    flPawX: lerp(10.6, 4.8, tumbleTuck),
+    flPawY: lerp(GROUND_PAW_Y, -6.4, tumbleTuck),
+    flLift: tumbleTuck * 0.85,
+    frPawX: lerp(12.2, 5.8, tumbleTuck),
+    frPawY: lerp(GROUND_PAW_Y, -6.8, tumbleTuck),
+    frLift: tumbleTuck * 0.9,
+    blPawX: lerp(-13.2, -5.0, tumbleTuck),
+    blPawY: lerp(GROUND_PAW_Y, -6.8, tumbleTuck),
+    blLift: tumbleTuck * 0.85,
+    brPawX: lerp(-11.8, -4.2, tumbleTuck),
+    brPawY: lerp(GROUND_PAW_Y, -6.4, tumbleTuck),
+    brLift: tumbleTuck * 0.9,
+    backDip: lerp(0.1, -0.58, tumbleTuck),
+  };
+
+  const wSum = w.walk + w.sit + w.stretch + w.sleep + w.play + w.tumble || 1;
   const blend = (k: keyof typeof walkPose) =>
-    walkPose[k] * w.walk +
-    sitPose[k] * w.sit +
-    stretchPose[k] * w.stretch +
-    sleepPose[k] * w.sleep;
+    (walkPose[k] * w.walk +
+      sitPose[k] * w.sit +
+      stretchPose[k] * w.stretch +
+      sleepPose[k] * w.sleep +
+      playPose[k] * w.play +
+      tumblePose[k] * w.tumble) /
+    wSum;
 
   const hipX = blend("hipX");
   const hipY = blend("hipY");
@@ -1132,11 +1653,14 @@ function drawDetailedCat(
   ctx.translate(anchorX, groundY);
   ctx.scale(scalePx * cat.facingScale, scalePx);
 
+  const airLift = clamp((-tumbleHopY * w.tumble) / 7.2, 0, 1);
   const shadowSpan =
-    lerp(17, isSprawlSleep ? 26 : 21, w.sleep) +
-    w.stretch * 5 -
-    w.sit * 3 +
-    profile.fluff * 1.5;
+    (lerp(17, isSprawlSleep ? 26 : 21, w.sleep) +
+      w.stretch * 5 -
+      w.sit * 3 -
+      w.tumble * tumbleTuck * 4.5 +
+      profile.fluff * 1.5) *
+    lerp(1, 0.72, airLift);
   const shadowCenter =
     lerp(0, isSprawlSleep ? -2 : 0, w.sleep) + w.stretch * 3;
   const bodyGradShadow = ctx.createRadialGradient(
@@ -1145,21 +1669,37 @@ function drawDetailedCat(
     1,
     shadowCenter,
     0,
-    shadowSpan
+    Math.max(4, shadowSpan)
   );
-  bodyGradShadow.addColorStop(0, "rgba(0, 0, 0, 0.56)");
-  bodyGradShadow.addColorStop(0.65, "rgba(0, 0, 0, 0.22)");
+  bodyGradShadow.addColorStop(
+    0,
+    `rgba(0, 0, 0, ${lerp(0.56, 0.24, airLift).toFixed(2)})`
+  );
+  bodyGradShadow.addColorStop(
+    0.65,
+    `rgba(0, 0, 0, ${lerp(0.22, 0.08, airLift).toFixed(2)})`
+  );
   bodyGradShadow.addColorStop(1, "rgba(0, 0, 0, 0)");
   ctx.fillStyle = bodyGradShadow;
   ctx.beginPath();
-  ctx.ellipse(shadowCenter, 0.1, shadowSpan, 2.0, 0, 0, Math.PI * 2);
+  ctx.ellipse(
+    shadowCenter,
+    0.1,
+    Math.max(4, shadowSpan),
+    2.0,
+    0,
+    0,
+    Math.PI * 2
+  );
   ctx.fill();
 
+  const pawShadowSuppression = 1 - clamp(w.tumble * tumbleTuck * 1.2, 0, 1);
   for (const ps of [blPaw, brPaw, flPaw, frPaw]) {
     const liftAboveGround = Math.abs(ps.y - GROUND_PAW_Y);
     const alpha =
       clamp(1 - liftAboveGround / 3.2, 0, 1) *
-      (1 - (isLoafSleep ? w.sleep * 0.72 : 0));
+      (1 - (isLoafSleep ? w.sleep * 0.72 : 0)) *
+      pawShadowSuppression;
     if (alpha > 0.05) {
       ctx.fillStyle = `rgba(0, 0, 0, ${(0.45 * alpha).toFixed(2)})`;
       ctx.beginPath();
@@ -1169,10 +1709,53 @@ function drawDetailedCat(
   }
 
   if (SHOW_RIM) {
-    ctx.fillStyle = "rgba(245, 213, 101, 0.22)";
+    ctx.fillStyle = `rgba(245, 213, 101, ${lerp(0.22, 0.08, airLift).toFixed(2)})`;
     ctx.beginPath();
-    ctx.ellipse(shadowCenter, 0.05, shadowSpan * 0.65, 0.55, 0, 0, Math.PI * 2);
+    ctx.ellipse(
+      shadowCenter,
+      0.05,
+      Math.max(3, shadowSpan * 0.65),
+      0.55,
+      0,
+      0,
+      Math.PI * 2
+    );
     ctx.fill();
+  }
+
+  const rollPivotY = -14.2;
+  if (w.tumble > 0.25 && tumbleMotionAlpha > 0.06 && SHOW_PARTICLES) {
+    ctx.save();
+    ctx.translate(0, rollPivotY + tumbleHopY * w.tumble);
+    ctx.strokeStyle = `rgba(245, 213, 101, ${(0.42 * tumbleMotionAlpha * w.tumble).toFixed(2)})`;
+    ctx.lineWidth = 1.05 * microBoost;
+    ctx.lineCap = "round";
+    const arcBase = tumbleRollAngle - 1.35;
+    ctx.beginPath();
+    ctx.arc(0, 0, 15.8 + profile.fluff * 1.4, arcBase, arcBase + 1.1);
+    ctx.stroke();
+    ctx.strokeStyle = `rgba(255, 236, 165, ${(0.28 * tumbleMotionAlpha * w.tumble).toFixed(2)})`;
+    ctx.lineWidth = 0.72 * microBoost;
+    ctx.beginPath();
+    ctx.arc(
+      0,
+      0,
+      13.0 + profile.fluff * 1.0,
+      arcBase + 2.5,
+      arcBase + 3.45
+    );
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.save();
+  if (
+    w.tumble > 0.01 &&
+    (Math.abs(tumbleRollAngle) > 0.002 || Math.abs(tumbleHopY) > 0.02)
+  ) {
+    ctx.translate(0, rollPivotY + tumbleHopY * w.tumble);
+    ctx.rotate(tumbleRollAngle * w.tumble);
+    ctx.translate(0, -rollPivotY);
   }
 
   // Cauda
@@ -1185,6 +1768,7 @@ function drawDetailedCat(
     Math.sin(tLocal * (2.2 + cat.petIntensity * 2.2)) *
     (1.7 + cat.petIntensity * 1.6);
   const wagSlow = Math.sin(tLocal * 1.2) * 2.0;
+  const playWag = Math.sin(tLocal * 5.2) * 3.2;
 
   for (let i = 0; i <= 8; i++) {
     const t = i / 8;
@@ -1231,9 +1815,42 @@ function drawDetailedCat(
       slY = -4.2 + Math.sin(slAng) * -1.8 + t * 1.4;
     }
 
+    const plX =
+      tailBaseX - t * 13.5 - Math.sin(t * Math.PI) * 3.6 + playWag * t * t;
+    const plY =
+      tailBaseY -
+      Math.sin(t * Math.PI * 0.68) * 19.5 +
+      Math.sin(t * Math.PI * 1.4) * 2.5;
+
+    const tbAng = lerp(Math.PI * 0.95, Math.PI * 0.25, t);
+    const tbX = lerp(
+      tailBaseX - t * 10.5,
+      hipX - 1.2 + Math.cos(tbAng) * 5.2,
+      tumbleTuck
+    );
+    const tbY = lerp(
+      tailBaseY - Math.sin(t * Math.PI * 0.55) * 14.0,
+      hipY - 0.8 + Math.sin(tbAng) * 5.0,
+      tumbleTuck
+    );
+
     tailNodes.push({
-      x: wX * w.walk + sX * w.sit + stX * w.stretch + slX * w.sleep,
-      y: wY * w.walk + sY * w.sit + stY * w.stretch + slY * w.sleep,
+      x:
+        (wX * w.walk +
+          sX * w.sit +
+          stX * w.stretch +
+          slX * w.sleep +
+          plX * w.play +
+          tbX * w.tumble) /
+        wSum,
+      y:
+        (wY * w.walk +
+          sY * w.sit +
+          stY * w.stretch +
+          slY * w.sleep +
+          plY * w.play +
+          tbY * w.tumble) /
+        wSum,
     });
   }
 
@@ -1645,7 +2262,11 @@ function drawDetailedCat(
   ctx.translate(headX, headY);
   ctx.rotate(headPitch);
 
-  const earRelax = w.sleep * 0.22 + cat.petIntensity * 0.14;
+  const earRelax =
+    w.sleep * 0.22 +
+    cat.petIntensity * 0.14 +
+    w.tumble * tumbleTuck * 0.35 -
+    w.play * 0.12;
   drawEar(
     ctx,
     2.8,
@@ -1780,6 +2401,7 @@ function drawDetailedCat(
 
   const sleepyAmt = Math.max(w.sleep, w.stretch * 0.78);
   const lookX = clamp(cat.lookBias, -1, 1);
+  const playExcite = Math.max(cat.petIntensity, w.play * 0.85);
   drawCatEye(
     ctx,
     6.2,
@@ -1791,7 +2413,7 @@ function drawDetailedCat(
     sleepyAmt,
     lookX,
     profile,
-    cat.petIntensity,
+    playExcite,
     microBoost
   );
   drawCatEye(
@@ -1805,7 +2427,7 @@ function drawDetailedCat(
     sleepyAmt,
     lookX,
     profile,
-    cat.petIntensity,
+    playExcite,
     microBoost
   );
 
@@ -1841,7 +2463,8 @@ function drawDetailedCat(
 
   const wFlutter =
     Math.sin(tLocal * 3.8) * 0.32 + clamp(cat.vx, -40, 40) * -0.015;
-  const wLen = profile.fluff ? 1.32 : 1.0;
+  const wLen =
+    (profile.fluff ? 1.32 : 1.0) * (1 - w.tumble * tumbleTuck * 0.42);
   ctx.strokeStyle = "rgba(255, 250, 240, 0.8)";
   ctx.lineWidth = 0.45 * microBoost;
   ctx.lineCap = "round";
@@ -1865,6 +2488,8 @@ function drawDetailedCat(
   if (tailInFront) {
     drawDetailedTail(ctx, tailNodes, profile, SHOW_RIM, microBoost);
   }
+
+  ctx.restore();
 
   if (SHOW_PARTICLES && cat.particles.length > 0) {
     ctx.scale(cat.facingScale, 1);
@@ -1908,7 +2533,13 @@ function drawDetailedCat(
   ctx.restore();
 }
 
-function stepCat(cat: CatState, other: CatState, dt: number, width: number) {
+function stepCat(
+  cat: CatState,
+  other: CatState,
+  yarn: YarnState,
+  dt: number,
+  width: number
+) {
   cat.minX = 36;
   cat.maxX = Math.max(140, width - 36);
   cat.x = clamp(cat.x, cat.minX, cat.maxX);
@@ -1923,6 +2554,21 @@ function stepCat(cat: CatState, other: CatState, dt: number, width: number) {
   if (cat.greetCooldown > 0)
     cat.greetCooldown = Math.max(0, cat.greetCooldown - dt);
   if (cat.greetTimer > 0) cat.greetTimer = Math.max(0, cat.greetTimer - dt);
+  if (cat.batCooldown > 0) cat.batCooldown = Math.max(0, cat.batCooldown - dt);
+
+  if (cat.batPhase > 0) {
+    cat.batPhase +=
+      dt * 2.9 * lerp(0.8, 1.35, clamp((SPEED_MUL - 0.2) / 1.3, 0, 1));
+    if (cat.batPhase >= 0.42 && !cat.batStruck) {
+      batYarn(cat, other, yarn, width, 1.0);
+      cat.batStruck = true;
+    }
+    if (cat.batPhase >= 1) {
+      cat.batPhase = 0;
+      cat.batStruck = false;
+      cat.batCooldown = 0.72 + Math.random() * 0.45;
+    }
+  }
 
   cat.blinkTimer -= dt;
   if (cat.blinkTimer <= 0) {
@@ -1952,6 +2598,14 @@ function stepCat(cat: CatState, other: CatState, dt: number, width: number) {
     }
     cat.earTimer = 2.0 + Math.random() * 3.5;
   }
+  if (
+    cat.activePose === "sleep" &&
+    yarn.active &&
+    Math.abs(yarn.x - cat.x) < 28 &&
+    Math.abs(yarn.vx) > 25
+  ) {
+    cat.earTwitchR = 0.22;
+  }
   cat.earTwitchL = lerp(cat.earTwitchL, 0, Math.min(1, dt * 7));
   cat.earTwitchR = lerp(cat.earTwitchR, 0, Math.min(1, dt * 7));
 
@@ -1967,27 +2621,51 @@ function stepCat(cat: CatState, other: CatState, dt: number, width: number) {
   const distOther = Math.abs(cat.x - other.x);
 
   if (cat.userTargetX !== null) {
+    cat.tumbleActive = false;
     cat.activePose = "walk";
+  } else if (cat.tumbleActive) {
+    cat.activePose = "tumble";
+  } else if (yarn.active && cat.autoStage !== "sleep") {
+    cat.activePose = "play";
   } else if (cat.greetTimer > 0) {
     cat.activePose = "sit";
   } else {
     cat.autoTimer -= dt * Math.max(0.45, SPEED_MUL * 1.15);
     if (cat.autoTimer <= 0) {
       cat.autoStepCount++;
-      if (cat.autoStage === "walk") {
+      if (cat.autoStage === "play") {
+        const nextStage: LazyPoseKey = Math.random() < 0.4 ? "sleep" : "sit";
+        cat.autoStage = nextStage;
+        cat.autoTimer = randRange(LAZY_DURATIONS[nextStage]);
+      } else if (cat.autoStage === "walk") {
         if (distOther < 54) {
           cat.autoTimer = 1.15;
         } else {
-          const r = cat.autoStepCount % 5;
-          if (r === 2) {
-            cat.autoStage = "stretch";
-            cat.autoTimer = randRange(LAZY_DURATIONS.stretch);
-          } else if (r === 1 || r === 4) {
-            cat.autoStage = "sleep";
-            cat.autoTimer = randRange(LAZY_DURATIONS.sleep);
+          const surprise = Math.random();
+          if (surprise < 0.08 && !other.tumbleActive && !yarn.active) {
+            triggerTumble(cat, 0);
+          } else if (surprise < 0.15 && !yarn.active && yarn.cooldown <= 0) {
+            spawnYarn(
+              yarn,
+              width,
+              clamp(cat.x + cat.dir * 26, 44, width - 44),
+              cat.dir,
+              9.5 + Math.random() * 3.5
+            );
+            cat.autoStage = "play";
+            cat.autoTimer = 6.0;
           } else {
-            cat.autoStage = "sit";
-            cat.autoTimer = randRange(LAZY_DURATIONS.sit);
+            const r = cat.autoStepCount % 5;
+            if (r === 2) {
+              cat.autoStage = "stretch";
+              cat.autoTimer = randRange(LAZY_DURATIONS.stretch);
+            } else if (r === 1 || r === 4) {
+              cat.autoStage = "sleep";
+              cat.autoTimer = randRange(LAZY_DURATIONS.sleep);
+            } else {
+              cat.autoStage = "sit";
+              cat.autoTimer = randRange(LAZY_DURATIONS.sit);
+            }
           }
         }
       } else {
@@ -2001,10 +2679,22 @@ function stepCat(cat: CatState, other: CatState, dt: number, width: number) {
 
         if (cat.autoStage === "sit") {
           const roll = Math.random();
-          if (roll < 0.45) {
+          if (roll < 0.08 && !other.tumbleActive && !yarn.active) {
+            triggerTumble(cat, 0);
+          } else if (roll < 0.15 && !yarn.active && yarn.cooldown <= 0) {
+            spawnYarn(
+              yarn,
+              width,
+              clamp(cat.x + cat.dir * 26, 44, width - 44),
+              cat.dir,
+              9.5 + Math.random() * 3.5
+            );
+            cat.autoStage = "play";
+            cat.autoTimer = 6.0;
+          } else if (roll < 0.56) {
             cat.autoStage = "sleep";
             cat.autoTimer = randRange(LAZY_DURATIONS.sleep);
-          } else if (roll < 0.65) {
+          } else if (roll < 0.72) {
             cat.autoStage = "stretch";
             cat.autoTimer = randRange(LAZY_DURATIONS.stretch);
           } else {
@@ -2027,7 +2717,26 @@ function stepCat(cat: CatState, other: CatState, dt: number, width: number) {
         }
       }
     }
-    cat.activePose = cat.autoStage;
+    cat.activePose = cat.tumbleActive ? "tumble" : cat.autoStage;
+  }
+
+  if (cat.activePose === "tumble" && cat.tumbleActive) {
+    const tumbleRate =
+      (1 / 1.15) * lerp(0.75, 1.35, clamp((SPEED_MUL - 0.2) / 1.3, 0, 1));
+    cat.tumbleProgress += dt * tumbleRate;
+    if (cat.tumbleProgress >= 0.45 && !cat.tumbleSparkled) {
+      cat.tumbleSparkled = true;
+      spawnPlaySparkles(cat, 0, -16, 3);
+    }
+    if (cat.tumbleProgress >= 1) {
+      cat.tumbleActive = false;
+      cat.tumbleProgress = 0;
+      cat.tumbleSparkled = false;
+      const nextStage: LazyPoseKey = Math.random() < 0.65 ? "sit" : "walk";
+      cat.autoStage = nextStage;
+      cat.autoTimer = randRange(LAZY_DURATIONS[nextStage]);
+      cat.activePose = nextStage;
+    }
   }
 
   if (cat.activePose === "walk" && other.activePose === "walk") {
@@ -2039,16 +2748,26 @@ function stepCat(cat: CatState, other: CatState, dt: number, width: number) {
       }
     }
   }
-  if (cat.activePose === "sit" && distOther < 76) {
+  if (cat.activePose === "play" && yarn.active) {
+    const relDir = yarn.x >= cat.x ? 1 : -1;
+    cat.lookBias = lerp(cat.lookBias, relDir * cat.dir * 0.75, Math.min(1, dt * 8));
+  } else if (cat.activePose === "sit" && distOther < 76) {
     const relDir = other.x >= cat.x ? 1 : -1;
     cat.lookBias = lerp(cat.lookBias, relDir * cat.dir * 0.65, Math.min(1, dt * 4));
   } else {
     cat.lookBias = lerp(cat.lookBias, 0, Math.min(1, dt * 2.5));
   }
 
-  for (const k of ["walk", "sit", "stretch", "sleep"] as const) {
+  const wRate =
+    cat.activePose === "tumble" ||
+    cat.activePose === "play" ||
+    cat.weights.tumble > 0.05 ||
+    cat.weights.play > 0.05
+      ? 10.5
+      : 4.2;
+  for (const k of ["walk", "sit", "stretch", "sleep", "play", "tumble"] as const) {
     const target = cat.activePose === k ? 1 : 0;
-    cat.weights[k] = lerp(cat.weights[k], target, Math.min(1, dt * 4.2));
+    cat.weights[k] = lerp(cat.weights[k], target, Math.min(1, dt * wRate));
   }
 
   if (cat.activePose === "stretch") {
@@ -2065,9 +2784,46 @@ function stepCat(cat: CatState, other: CatState, dt: number, width: number) {
     }
   }
 
-  const baseSpeed = cat.activePose === "walk" ? 28 : 0;
-  const sizeSpeedFactor = clamp(Math.pow(CAT_HEIGHT_PX / 46, 0.55), 0.45, 1.15);
-  const desiredSpeedMag = baseSpeed * sizeSpeedFactor * SPEED_MUL;
+  const canonicalScale = CAT_HEIGHT_PX / 46;
+  const sizeSpeedFactor = clamp(Math.pow(canonicalScale, 0.55), 0.45, 1.15);
+  let baseSpeed = 0;
+
+  if (cat.activePose === "walk") {
+    baseSpeed = 28;
+  } else if (cat.activePose === "tumble") {
+    const tp = clamp(cat.tumbleProgress, 0, 1);
+    if (tp >= 0.22 && tp <= 0.78) {
+      baseSpeed = 52 * Math.sin(((tp - 0.22) / 0.56) * Math.PI);
+    }
+  } else if (cat.activePose === "play" && yarn.active) {
+    const diffY = yarn.x - cat.x;
+    cat.dir = diffY >= 0 ? 1 : -1;
+    const strikeDist = Math.max(15, 22 * canonicalScale);
+    const otherDist = Math.abs(yarn.x - other.x);
+    if (cat.batPhase > 0) {
+      baseSpeed = 0;
+    } else if (Math.abs(diffY) > strikeDist + 3) {
+      if (
+        other.activePose === "play" &&
+        otherDist + 12 < Math.abs(diffY) &&
+        Math.abs(diffY) < strikeDist * 2.8
+      ) {
+        baseSpeed = 0;
+      } else {
+        baseSpeed = 46;
+      }
+    } else if (cat.batCooldown <= 0 && yarn.y < 14) {
+      cat.batPhase = 0.01;
+      cat.batStruck = false;
+      baseSpeed = 0;
+    }
+  }
+
+  const speedScale =
+    cat.activePose === "tumble"
+      ? lerp(0.75, 1.35, clamp((SPEED_MUL - 0.2) / 1.3, 0, 1))
+      : SPEED_MUL;
+  const desiredSpeedMag = baseSpeed * sizeSpeedFactor * speedScale;
 
   if (cat.userTargetX !== null && desiredSpeedMag > 0) {
     const diff = cat.userTargetX - cat.x;
@@ -2078,7 +2834,7 @@ function stepCat(cat: CatState, other: CatState, dt: number, width: number) {
     } else {
       cat.dir = diff >= 0 ? 1 : -1;
     }
-  } else if (desiredSpeedMag > 0) {
+  } else if (desiredSpeedMag > 0 && cat.activePose === "walk") {
     if (cat.x >= cat.maxX - 1 && cat.dir > 0) {
       cat.dir = -1;
     } else if (cat.x <= cat.minX + 1 && cat.dir < 0) {
@@ -2089,16 +2845,25 @@ function stepCat(cat: CatState, other: CatState, dt: number, width: number) {
   const turnFactor = Math.max(0.25, Math.abs(cat.facingScale));
   const targetVx =
     desiredSpeedMag > 0 ? cat.dir * desiredSpeedMag * turnFactor : 0;
-  cat.vx = lerp(cat.vx, targetVx, Math.min(1, dt * 6.0));
+  cat.vx = lerp(
+    cat.vx,
+    targetVx,
+    Math.min(1, dt * (cat.activePose === "tumble" ? 12 : 6.0))
+  );
 
   const dx = cat.vx * dt;
   cat.x = clamp(cat.x + dx, cat.minX, cat.maxX);
 
-  const canonicalScale = CAT_HEIGHT_PX / 46;
   const dxCanonical = Math.abs(dx) / Math.max(0.15, canonicalScale);
   cat.walkPhase += dxCanonical / 25;
 
-  cat.facingScale = lerp(cat.facingScale, cat.dir, Math.min(1, dt * 10));
+  const faceLerpRate =
+    cat.activePose === "play" || cat.activePose === "tumble" ? 13 : 10;
+  cat.facingScale = lerp(
+    cat.facingScale,
+    cat.dir,
+    Math.min(1, dt * faceLerpRate)
+  );
   if (Math.abs(cat.facingScale) < 0.04) {
     cat.facingScale = cat.dir >= 0 ? 0.04 : -0.04;
   }
@@ -2146,7 +2911,7 @@ export function BottomNavCats({
 
     syncCanvasMetrics();
 
-    const pickInitialPose = (): PoseKey => {
+    const pickInitialPose = (): LazyPoseKey => {
       const r = Math.random();
       if (r < 0.35) return "sleep";
       if (r < 0.7) return "sit";
@@ -2179,6 +2944,7 @@ export function BottomNavCats({
     };
 
     const initWidth = metricsRef.current.width || 366;
+    const yarn = createYarnState(initWidth);
     const [xGinger, xFluffy] = pickInitialPositions(initWidth);
     const poseGinger = pickInitialPose();
     const poseFluffy = pickInitialPose();
@@ -2215,25 +2981,52 @@ export function BottomNavCats({
       const groundY = height - 2;
       const scalePx = CAT_HEIGHT_PX / 46;
       const [ginger, fluffy] = cats;
+      const isActive = (c: CatState) =>
+        c.activePose === "walk" ||
+        c.activePose === "play" ||
+        c.activePose === "tumble";
       const ordered =
-        ginger.activePose === "walk" && fluffy.activePose !== "walk"
+        isActive(ginger) && !isActive(fluffy)
           ? [fluffy, ginger]
           : [ginger, fluffy];
       for (const cat of ordered) {
         drawDetailedCat(ctx, cat.x, groundY, scalePx, cat, timeRef.current);
       }
+      drawYarnBall(
+        ctx,
+        yarn.x,
+        groundY,
+        yarn.y / Math.max(0.1, scalePx),
+        scalePx,
+        yarn,
+        SHOW_RIM,
+        scalePx
+      );
     };
 
     const applyReducedMotionSnapshot = () => {
       const { width } = metricsRef.current;
       const [ginger, fluffy] = cats;
 
+      yarn.active = false;
+      yarn.opacity = 0;
+
       ginger.x = clamp(width * 0.28, 36, Math.max(140, width - 36));
       ginger.dir = 1;
       ginger.facingScale = 1;
       ginger.vx = 0;
+      ginger.tumbleActive = false;
+      ginger.tumbleProgress = 0;
+      ginger.batPhase = 0;
       ginger.activePose = "sleep";
-      ginger.weights = { walk: 0, sit: 0, stretch: 0, sleep: 1 };
+      ginger.weights = {
+        walk: 0,
+        sit: 0,
+        stretch: 0,
+        sleep: 1,
+        play: 0,
+        tumble: 0,
+      };
       ginger.resolvedBlink = 0;
       ginger.particles = [];
 
@@ -2241,8 +3034,18 @@ export function BottomNavCats({
       fluffy.dir = -1;
       fluffy.facingScale = -1;
       fluffy.vx = 0;
+      fluffy.tumbleActive = false;
+      fluffy.tumbleProgress = 0;
+      fluffy.batPhase = 0;
       fluffy.activePose = "sit";
-      fluffy.weights = { walk: 0, sit: 1, stretch: 0, sleep: 0 };
+      fluffy.weights = {
+        walk: 0,
+        sit: 1,
+        stretch: 0,
+        sleep: 0,
+        play: 0,
+        tumble: 0,
+      };
       fluffy.resolvedBlink = 0;
       fluffy.particles = [];
 
@@ -2313,8 +3116,9 @@ export function BottomNavCats({
       timeRef.current += dt;
       const [ginger, fluffy] = cats;
       const { width } = metricsRef.current;
-      stepCat(ginger, fluffy, dt, width);
-      stepCat(fluffy, ginger, dt, width);
+      stepYarn(yarn, dt, width, timeRef.current);
+      stepCat(ginger, fluffy, yarn, dt, width);
+      stepCat(fluffy, ginger, yarn, dt, width);
       renderFrame();
 
       rafId = requestAnimationFrame(tick);
@@ -2359,6 +3163,28 @@ export function BottomNavCats({
         cy < rect.height - 52 ||
         cy > rect.height + 4
       ) {
+        return;
+      }
+
+      const scalePx = CAT_HEIGHT_PX / 46;
+      const yarnHitR = Math.max(18, yarn.radiusCanon * scalePx + 14);
+      const yarnYCanvas =
+        rect.height - 2 - yarn.y - yarn.radiusCanon * scalePx;
+      if (
+        yarn.opacity > 0.25 &&
+        Math.hypot(cx - yarn.x, cy - yarnYCanvas) < yarnHitR
+      ) {
+        const dir: 1 | -1 = cx <= yarn.x ? 1 : -1;
+        yarn.vx = dir * 115;
+        yarn.vy = 92;
+        yarn.active = true;
+        if (yarn.activeTimer < 5) yarn.activeTimer = 8;
+        const nearCat =
+          Math.abs(cats[0].x - yarn.x) <= Math.abs(cats[1].x - yarn.x)
+            ? cats[0]
+            : cats[1];
+        spawnPlaySparkles(nearCat, 0, -10, 3);
+        if (mql.matches) renderFrame();
         return;
       }
 
