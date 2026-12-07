@@ -1,9 +1,11 @@
+import { LumiSplashSnow } from "@/components/ui/LumiSplashSnow";
 import { cn } from "@/lib/utils";
 
 interface LumiSplashProps {
   variant?: "fullscreen" | "page";
   message?: string;
   fadingOut?: boolean;
+  snow?: boolean;
   className?: string;
 }
 
@@ -11,6 +13,7 @@ export function LumiSplash({
   variant = "fullscreen",
   message = "Abrindo seu cantinho mágico...",
   fadingOut = false,
+  snow = true,
   className,
 }: LumiSplashProps) {
   const isFullscreen = variant === "fullscreen";
@@ -32,6 +35,10 @@ export function LumiSplash({
         aria-hidden="true"
         className="lumi-ambient-orb animate-lumi-aura pointer-events-none absolute left-1/2 top-1/2 w-[380px] h-[380px] rounded-full blur-[44px]"
       />
+
+      {snow && (
+        <LumiSplashSnow positioning={isFullscreen ? "absolute" : "fixed"} />
+      )}
 
       <div className="relative z-10 flex flex-col items-center text-center">
         {/* Ícone com halo dourado animado */}

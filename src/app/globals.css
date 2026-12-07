@@ -152,11 +152,88 @@
   animation: lumi-dot 1.2s ease-in-out infinite;
 }
 
+@keyframes lumi-snow-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -24px, 0);
+  }
+  7% {
+    opacity: var(--snow-opacity, 0.75);
+  }
+  88% {
+    opacity: var(--snow-opacity, 0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--snow-drift, 20px), 106dvh, 0);
+  }
+}
+
+@keyframes lumi-snow-sway {
+  0% {
+    transform: translate3d(calc(var(--snow-sway, 14px) * -1), 0, 0)
+      rotate(calc(var(--snow-spin, 0deg) * -1));
+  }
+  100% {
+    transform: translate3d(var(--snow-sway, 14px), 0, 0)
+      rotate(var(--snow-spin, 0deg));
+  }
+}
+
+.lumi-snow-flake-fall {
+  position: absolute;
+  top: 0;
+  display: block;
+  opacity: 0;
+  transform: translate3d(0, -24px, 0);
+  animation: lumi-snow-fall var(--snow-fall-duration, 4.5s) linear
+    var(--snow-fall-delay, 0s) infinite both;
+}
+
+.lumi-snow-flake-sway {
+  display: block;
+  animation: lumi-snow-sway var(--snow-sway-duration, 2.8s) ease-in-out
+    var(--snow-sway-delay, 0s) infinite alternate;
+}
+
+.lumi-snow-puff {
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(247, 245, 238, 0.72) 50%,
+    rgba(247, 245, 238, 0) 100%
+  );
+  box-shadow: 0 0 6px rgba(255, 253, 245, 0.32);
+}
+
+.lumi-snow-warm {
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 252, 235, 0.96) 0%,
+    rgba(252, 230, 138, 0.48) 54%,
+    rgba(245, 213, 101, 0) 100%
+  );
+  box-shadow: 0 0 8px rgba(252, 230, 138, 0.34);
+}
+
+.lumi-snow-crystal {
+  color: rgba(251, 250, 244, 0.95);
+  filter: drop-shadow(0 0 4px rgba(252, 230, 138, 0.28));
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-lumi-aura,
   .animate-lumi-float,
   .animate-lumi-glow,
-  .animate-lumi-dot {
+  .animate-lumi-dot,
+  .lumi-snow-flake-fall,
+  .lumi-snow-flake-sway {
     animation: none;
+  }
+
+  .lumi-snow-layer {
+    display: none;
   }
 }

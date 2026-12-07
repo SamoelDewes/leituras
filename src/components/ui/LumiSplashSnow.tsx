@@ -1,0 +1,937 @@
+import type { CSSProperties } from "react";
+import { cn } from "@/lib/utils";
+
+interface SnowFlake {
+  id: string;
+  layer: "back" | "front";
+  kind: "puff" | "warm" | "crystal";
+  x: number;
+  size: number;
+  opacity: number;
+  fallDuration: number;
+  fallDelay: number;
+  drift: number;
+  sway: number;
+  swayDuration: number;
+  swayDelay: number;
+  spin: number;
+  blur?: boolean;
+}
+
+type SnowCSSVars = CSSProperties & {
+  "--snow-opacity"?: number;
+  "--snow-drift"?: string;
+  "--snow-fall-duration"?: string;
+  "--snow-fall-delay"?: string;
+  "--snow-sway"?: string;
+  "--snow-sway-duration"?: string;
+  "--snow-sway-delay"?: string;
+  "--snow-spin"?: string;
+};
+
+const SNOW_FLAKES: SnowFlake[] = [
+  // Camada distante (20 flocos sutis de fundo) — onda inicial (6)
+  {
+    id: "far-01",
+    layer: "back",
+    kind: "puff",
+    x: 6,
+    size: 3,
+    opacity: 0.38,
+    fallDuration: 6.2,
+    fallDelay: -0.35,
+    drift: 12,
+    sway: 8,
+    swayDuration: 3.4,
+    swayDelay: -1.1,
+    spin: 0,
+  },
+  {
+    id: "far-02",
+    layer: "back",
+    kind: "warm",
+    x: 24,
+    size: 3.5,
+    opacity: 0.44,
+    fallDuration: 5.8,
+    fallDelay: -0.18,
+    drift: -8,
+    sway: 9,
+    swayDuration: 3.8,
+    swayDelay: -2.4,
+    spin: 0,
+  },
+  {
+    id: "far-03",
+    layer: "back",
+    kind: "puff",
+    x: 43,
+    size: 2.5,
+    opacity: 0.34,
+    fallDuration: 7.1,
+    fallDelay: -0.06,
+    drift: 16,
+    sway: 7,
+    swayDuration: 3.1,
+    swayDelay: -0.6,
+    spin: 0,
+  },
+  {
+    id: "far-04",
+    layer: "back",
+    kind: "puff",
+    x: 61,
+    size: 3.5,
+    opacity: 0.42,
+    fallDuration: 6.5,
+    fallDelay: 0.04,
+    drift: 10,
+    sway: 10,
+    swayDuration: 4.0,
+    swayDelay: -2.9,
+    spin: 0,
+  },
+  {
+    id: "far-05",
+    layer: "back",
+    kind: "warm",
+    x: 78,
+    size: 3,
+    opacity: 0.4,
+    fallDuration: 5.6,
+    fallDelay: 0.11,
+    drift: -10,
+    sway: 8,
+    swayDuration: 3.3,
+    swayDelay: -1.7,
+    spin: 0,
+  },
+  {
+    id: "far-06",
+    layer: "back",
+    kind: "puff",
+    x: 92,
+    size: 4,
+    opacity: 0.46,
+    fallDuration: 6.8,
+    fallDelay: 0.18,
+    drift: 14,
+    sway: 11,
+    swayDuration: 3.6,
+    swayDelay: -3.2,
+    spin: 0,
+  },
+
+  // Camada distante — segunda e terceira ondas (14)
+  {
+    id: "far-07",
+    layer: "back",
+    kind: "puff",
+    x: 13,
+    size: 2.5,
+    opacity: 0.32,
+    fallDuration: 7.4,
+    fallDelay: 0.38,
+    drift: 18,
+    sway: 6,
+    swayDuration: 2.9,
+    swayDelay: -0.9,
+    spin: 0,
+  },
+  {
+    id: "far-08",
+    layer: "back",
+    kind: "warm",
+    x: 34,
+    size: 3.5,
+    opacity: 0.45,
+    fallDuration: 5.5,
+    fallDelay: 0.62,
+    drift: -6,
+    sway: 10,
+    swayDuration: 3.5,
+    swayDelay: -2.1,
+    spin: 0,
+  },
+  {
+    id: "far-09",
+    layer: "back",
+    kind: "puff",
+    x: 52,
+    size: 3,
+    opacity: 0.36,
+    fallDuration: 6.4,
+    fallDelay: 0.85,
+    drift: 20,
+    sway: 9,
+    swayDuration: 4.1,
+    swayDelay: -1.4,
+    spin: 0,
+  },
+  {
+    id: "far-10",
+    layer: "back",
+    kind: "puff",
+    x: 71,
+    size: 4,
+    opacity: 0.48,
+    fallDuration: 5.9,
+    fallDelay: 1.08,
+    drift: 8,
+    sway: 12,
+    swayDuration: 3.2,
+    swayDelay: -2.8,
+    spin: 0,
+  },
+  {
+    id: "far-11",
+    layer: "back",
+    kind: "warm",
+    x: 86,
+    size: 3,
+    opacity: 0.39,
+    fallDuration: 6.9,
+    fallDelay: 1.28,
+    drift: -12,
+    sway: 7,
+    swayDuration: 3.9,
+    swayDelay: -0.4,
+    spin: 0,
+  },
+  {
+    id: "far-12",
+    layer: "back",
+    kind: "puff",
+    x: 4,
+    size: 3.5,
+    opacity: 0.41,
+    fallDuration: 6.1,
+    fallDelay: 1.44,
+    drift: 22,
+    sway: 9,
+    swayDuration: 3.0,
+    swayDelay: -1.9,
+    spin: 0,
+  },
+  {
+    id: "far-13",
+    layer: "back",
+    kind: "puff",
+    x: 20,
+    size: 2.5,
+    opacity: 0.3,
+    fallDuration: 7.6,
+    fallDelay: 1.68,
+    drift: 12,
+    sway: 6,
+    swayDuration: 4.2,
+    swayDelay: -3.4,
+    spin: 0,
+  },
+  {
+    id: "far-14",
+    layer: "back",
+    kind: "warm",
+    x: 47,
+    size: 4,
+    opacity: 0.46,
+    fallDuration: 5.4,
+    fallDelay: 1.92,
+    drift: 15,
+    sway: 11,
+    swayDuration: 2.8,
+    swayDelay: -0.8,
+    spin: 0,
+  },
+  {
+    id: "far-15",
+    layer: "back",
+    kind: "puff",
+    x: 65,
+    size: 3,
+    opacity: 0.35,
+    fallDuration: 6.7,
+    fallDelay: 2.18,
+    drift: -5,
+    sway: 8,
+    swayDuration: 3.7,
+    swayDelay: -2.6,
+    spin: 0,
+  },
+  {
+    id: "far-16",
+    layer: "back",
+    kind: "puff",
+    x: 82,
+    size: 3.5,
+    opacity: 0.43,
+    fallDuration: 6.0,
+    fallDelay: 2.45,
+    drift: 24,
+    sway: 10,
+    swayDuration: 3.3,
+    swayDelay: -1.3,
+    spin: 0,
+  },
+  {
+    id: "far-17",
+    layer: "back",
+    kind: "puff",
+    x: 29,
+    size: 3,
+    opacity: 0.37,
+    fallDuration: 7.2,
+    fallDelay: 2.74,
+    drift: 6,
+    sway: 7,
+    swayDuration: 3.9,
+    swayDelay: -2.2,
+    spin: 0,
+  },
+  {
+    id: "far-18",
+    layer: "back",
+    kind: "warm",
+    x: 56,
+    size: 3.5,
+    opacity: 0.44,
+    fallDuration: 5.7,
+    fallDelay: 2.98,
+    drift: 18,
+    sway: 12,
+    swayDuration: 3.1,
+    swayDelay: -0.5,
+    spin: 0,
+  },
+  {
+    id: "far-19",
+    layer: "back",
+    kind: "puff",
+    x: 95,
+    size: 2.5,
+    opacity: 0.33,
+    fallDuration: 7.0,
+    fallDelay: 3.2,
+    drift: -9,
+    sway: 8,
+    swayDuration: 4.0,
+    swayDelay: -3.0,
+    spin: 0,
+  },
+  {
+    id: "far-20",
+    layer: "back",
+    kind: "puff",
+    x: 39,
+    size: 4,
+    opacity: 0.47,
+    fallDuration: 6.3,
+    fallDelay: 3.4,
+    drift: 14,
+    sway: 9,
+    swayDuration: 3.5,
+    swayDelay: -1.6,
+    spin: 0,
+  },
+
+  // Camada intermediária (24 flocos principais) — onda inicial (10)
+  {
+    id: "mid-01",
+    layer: "back",
+    kind: "puff",
+    x: 5,
+    size: 5,
+    opacity: 0.72,
+    fallDuration: 3.6,
+    fallDelay: -0.38,
+    drift: 14,
+    sway: 14,
+    swayDuration: 2.4,
+    swayDelay: -0.7,
+    spin: 0,
+  },
+  {
+    id: "mid-02",
+    layer: "back",
+    kind: "crystal",
+    x: 15,
+    size: 10.5,
+    opacity: 0.78,
+    fallDuration: 4.1,
+    fallDelay: -0.27,
+    drift: 22,
+    sway: 18,
+    swayDuration: 2.9,
+    swayDelay: -1.8,
+    spin: 55,
+  },
+  {
+    id: "mid-03",
+    layer: "back",
+    kind: "warm",
+    x: 25,
+    size: 5.5,
+    opacity: 0.68,
+    fallDuration: 3.8,
+    fallDelay: -0.19,
+    drift: 10,
+    sway: 13,
+    swayDuration: 2.2,
+    swayDelay: -2.9,
+    spin: 0,
+  },
+  {
+    id: "mid-04",
+    layer: "back",
+    kind: "puff",
+    x: 36,
+    size: 6,
+    opacity: 0.76,
+    fallDuration: 3.4,
+    fallDelay: -0.11,
+    drift: 26,
+    sway: 16,
+    swayDuration: 2.6,
+    swayDelay: -1.2,
+    spin: 0,
+  },
+  {
+    id: "mid-05",
+    layer: "back",
+    kind: "crystal",
+    x: 47,
+    size: 9.5,
+    opacity: 0.74,
+    fallDuration: 4.4,
+    fallDelay: -0.05,
+    drift: 18,
+    sway: 15,
+    swayDuration: 3.1,
+    swayDelay: -0.4,
+    spin: 70,
+  },
+  {
+    id: "mid-06",
+    layer: "back",
+    kind: "puff",
+    x: 58,
+    size: 5,
+    opacity: 0.66,
+    fallDuration: 3.5,
+    fallDelay: 0.0,
+    drift: 12,
+    sway: 20,
+    swayDuration: 2.5,
+    swayDelay: -2.3,
+    spin: 0,
+  },
+  {
+    id: "mid-07",
+    layer: "back",
+    kind: "warm",
+    x: 68,
+    size: 5.5,
+    opacity: 0.8,
+    fallDuration: 3.9,
+    fallDelay: 0.05,
+    drift: 28,
+    sway: 14,
+    swayDuration: 2.8,
+    swayDelay: -1.5,
+    spin: 0,
+  },
+  {
+    id: "mid-08",
+    layer: "back",
+    kind: "crystal",
+    x: 78,
+    size: 11.5,
+    opacity: 0.82,
+    fallDuration: 4.2,
+    fallDelay: 0.1,
+    drift: 20,
+    sway: 19,
+    swayDuration: 3.2,
+    swayDelay: -3.1,
+    spin: 45,
+  },
+  {
+    id: "mid-09",
+    layer: "back",
+    kind: "puff",
+    x: 87,
+    size: 6.5,
+    opacity: 0.84,
+    fallDuration: 3.3,
+    fallDelay: 0.14,
+    drift: 16,
+    sway: 17,
+    swayDuration: 2.1,
+    swayDelay: -0.9,
+    spin: 0,
+  },
+  {
+    id: "mid-10",
+    layer: "back",
+    kind: "puff",
+    x: 95,
+    size: 4.5,
+    opacity: 0.64,
+    fallDuration: 4.0,
+    fallDelay: 0.18,
+    drift: 8,
+    sway: 12,
+    swayDuration: 2.7,
+    swayDelay: -2.0,
+    spin: 0,
+  },
+
+  // Camada intermediária — segunda e terceira ondas (14)
+  {
+    id: "mid-11",
+    layer: "back",
+    kind: "crystal",
+    x: 10,
+    size: 11,
+    opacity: 0.78,
+    fallDuration: 4.6,
+    fallDelay: 0.35,
+    drift: 24,
+    sway: 21,
+    swayDuration: 3.0,
+    swayDelay: -1.0,
+    spin: 80,
+  },
+  {
+    id: "mid-12",
+    layer: "back",
+    kind: "puff",
+    x: 31,
+    size: 5.5,
+    opacity: 0.7,
+    fallDuration: 3.7,
+    fallDelay: 0.52,
+    drift: 15,
+    sway: 15,
+    swayDuration: 2.3,
+    swayDelay: -2.7,
+    spin: 0,
+  },
+  {
+    id: "mid-13",
+    layer: "back",
+    kind: "warm",
+    x: 50,
+    size: 4.5,
+    opacity: 0.62,
+    fallDuration: 4.3,
+    fallDelay: 0.72,
+    drift: 30,
+    sway: 16,
+    swayDuration: 3.3,
+    swayDelay: -0.6,
+    spin: 0,
+  },
+  {
+    id: "mid-14",
+    layer: "back",
+    kind: "crystal",
+    x: 73,
+    size: 9,
+    opacity: 0.72,
+    fallDuration: 4.8,
+    fallDelay: 0.94,
+    drift: 12,
+    sway: 13,
+    swayDuration: 2.9,
+    swayDelay: -1.9,
+    spin: 35,
+  },
+  {
+    id: "mid-15",
+    layer: "back",
+    kind: "puff",
+    x: 91,
+    size: 6,
+    opacity: 0.79,
+    fallDuration: 3.5,
+    fallDelay: 1.15,
+    drift: 22,
+    sway: 18,
+    swayDuration: 2.4,
+    swayDelay: -3.3,
+    spin: 0,
+  },
+  {
+    id: "mid-16",
+    layer: "back",
+    kind: "warm",
+    x: 19,
+    size: 6,
+    opacity: 0.75,
+    fallDuration: 4.1,
+    fallDelay: 1.36,
+    drift: 34,
+    sway: 20,
+    swayDuration: 2.8,
+    swayDelay: -1.4,
+    spin: 0,
+  },
+  {
+    id: "mid-17",
+    layer: "back",
+    kind: "puff",
+    x: 41,
+    size: 5,
+    opacity: 0.6,
+    fallDuration: 4.5,
+    fallDelay: 1.56,
+    drift: 16,
+    sway: 14,
+    swayDuration: 3.4,
+    swayDelay: -0.3,
+    spin: 0,
+  },
+  {
+    id: "mid-18",
+    layer: "back",
+    kind: "crystal",
+    x: 63,
+    size: 12,
+    opacity: 0.84,
+    fallDuration: 3.9,
+    fallDelay: 1.78,
+    drift: 26,
+    sway: 22,
+    swayDuration: 2.6,
+    swayDelay: -2.5,
+    spin: 62,
+  },
+  {
+    id: "mid-19",
+    layer: "back",
+    kind: "puff",
+    x: 84,
+    size: 4.5,
+    opacity: 0.58,
+    fallDuration: 5.0,
+    fallDelay: 1.98,
+    drift: 10,
+    sway: 12,
+    swayDuration: 3.1,
+    swayDelay: -1.1,
+    spin: 0,
+  },
+  {
+    id: "mid-20",
+    layer: "back",
+    kind: "crystal",
+    x: 2,
+    size: 10,
+    opacity: 0.73,
+    fallDuration: 4.4,
+    fallDelay: 2.16,
+    drift: 28,
+    sway: 17,
+    swayDuration: 2.5,
+    swayDelay: -3.0,
+    spin: 85,
+  },
+  {
+    id: "mid-21",
+    layer: "back",
+    kind: "puff",
+    x: 27,
+    size: 6.5,
+    opacity: 0.81,
+    fallDuration: 3.2,
+    fallDelay: 2.34,
+    drift: 18,
+    sway: 19,
+    swayDuration: 2.0,
+    swayDelay: -0.8,
+    spin: 0,
+  },
+  {
+    id: "mid-22",
+    layer: "back",
+    kind: "warm",
+    x: 54,
+    size: 5,
+    opacity: 0.69,
+    fallDuration: 4.2,
+    fallDelay: 2.5,
+    drift: 24,
+    sway: 15,
+    swayDuration: 2.9,
+    swayDelay: -2.1,
+    spin: 0,
+  },
+  {
+    id: "mid-23",
+    layer: "back",
+    kind: "crystal",
+    x: 76,
+    size: 10.5,
+    opacity: 0.76,
+    fallDuration: 4.7,
+    fallDelay: 2.66,
+    drift: 14,
+    sway: 16,
+    swayDuration: 3.2,
+    swayDelay: -1.6,
+    spin: 48,
+  },
+  {
+    id: "mid-24",
+    layer: "back",
+    kind: "puff",
+    x: 96,
+    size: 5.5,
+    opacity: 0.71,
+    fallDuration: 3.8,
+    fallDelay: 2.8,
+    drift: 9,
+    sway: 13,
+    swayDuration: 2.3,
+    swayDelay: -3.5,
+    spin: 0,
+  },
+
+  // Camada frontal (8 flocos com bokeh/cristais sutis) — onda inicial (3)
+  {
+    id: "front-01",
+    layer: "front",
+    kind: "crystal",
+    x: 17,
+    size: 13.5,
+    opacity: 0.48,
+    fallDuration: 3.0,
+    fallDelay: -0.22,
+    drift: 24,
+    sway: 20,
+    swayDuration: 2.2,
+    swayDelay: -1.3,
+    spin: 50,
+  },
+  {
+    id: "front-02",
+    layer: "front",
+    kind: "puff",
+    x: 53,
+    size: 8.5,
+    opacity: 0.42,
+    fallDuration: 2.8,
+    fallDelay: -0.04,
+    drift: 32,
+    sway: 24,
+    swayDuration: 2.0,
+    swayDelay: -2.6,
+    spin: 0,
+    blur: true,
+  },
+  {
+    id: "front-03",
+    layer: "front",
+    kind: "crystal",
+    x: 83,
+    size: 12.5,
+    opacity: 0.46,
+    fallDuration: 3.2,
+    fallDelay: 0.12,
+    drift: 18,
+    sway: 18,
+    swayDuration: 2.5,
+    swayDelay: -0.5,
+    spin: 75,
+  },
+
+  // Camada frontal — segunda e terceira ondas (5)
+  {
+    id: "front-04",
+    layer: "front",
+    kind: "puff",
+    x: 8,
+    size: 9.5,
+    opacity: 0.38,
+    fallDuration: 3.5,
+    fallDelay: 0.48,
+    drift: 38,
+    sway: 26,
+    swayDuration: 2.7,
+    swayDelay: -1.7,
+    spin: 0,
+    blur: true,
+  },
+  {
+    id: "front-05",
+    layer: "front",
+    kind: "crystal",
+    x: 38,
+    size: 15,
+    opacity: 0.54,
+    fallDuration: 2.6,
+    fallDelay: 0.88,
+    drift: 28,
+    sway: 22,
+    swayDuration: 1.9,
+    swayDelay: -2.9,
+    spin: 40,
+  },
+  {
+    id: "front-06",
+    layer: "front",
+    kind: "puff",
+    x: 69,
+    size: 7.5,
+    opacity: 0.4,
+    fallDuration: 3.1,
+    fallDelay: 1.24,
+    drift: 42,
+    sway: 28,
+    swayDuration: 2.4,
+    swayDelay: -0.8,
+    spin: 0,
+    blur: true,
+  },
+  {
+    id: "front-07",
+    layer: "front",
+    kind: "crystal",
+    x: 90,
+    size: 14,
+    opacity: 0.5,
+    fallDuration: 2.9,
+    fallDelay: 1.66,
+    drift: 16,
+    sway: 16,
+    swayDuration: 1.8,
+    swayDelay: -2.2,
+    spin: 80,
+  },
+  {
+    id: "front-08",
+    layer: "front",
+    kind: "puff",
+    x: 28,
+    size: 10,
+    opacity: 0.36,
+    fallDuration: 3.6,
+    fallDelay: 2.2,
+    drift: 34,
+    sway: 25,
+    swayDuration: 2.8,
+    swayDelay: -3.4,
+    spin: 0,
+    blur: true,
+  },
+];
+
+const BACK_FLAKES = SNOW_FLAKES.filter((flake) => flake.layer === "back");
+const FRONT_FLAKES = SNOW_FLAKES.filter((flake) => flake.layer === "front");
+
+function SnowflakeCrystal({ size }: { size: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="block"
+    >
+      <g transform="rotate(0 12 12)">
+        <line x1="12" y1="2.5" x2="12" y2="21.5" />
+        <path d="M9.6 5.2L12 7.5L14.4 5.2" />
+        <path d="M9.6 18.8L12 16.5L14.4 18.8" />
+      </g>
+      <g transform="rotate(60 12 12)">
+        <line x1="12" y1="2.5" x2="12" y2="21.5" />
+        <path d="M9.6 5.2L12 7.5L14.4 5.2" />
+        <path d="M9.6 18.8L12 16.5L14.4 18.8" />
+      </g>
+      <g transform="rotate(120 12 12)">
+        <line x1="12" y1="2.5" x2="12" y2="21.5" />
+        <path d="M9.6 5.2L12 7.5L14.4 5.2" />
+        <path d="M9.6 18.8L12 16.5L14.4 18.8" />
+      </g>
+    </svg>
+  );
+}
+
+function renderSnowFlakes(flakes: SnowFlake[]) {
+  return flakes.map((flake) => {
+    const fallStyle: SnowCSSVars = {
+      left: `${flake.x}%`,
+      "--snow-opacity": flake.opacity,
+      "--snow-drift": `${flake.drift}px`,
+      "--snow-fall-duration": `${flake.fallDuration}s`,
+      "--snow-fall-delay": `${flake.fallDelay}s`,
+    };
+
+    const swayStyle: SnowCSSVars = {
+      "--snow-sway": `${flake.sway}px`,
+      "--snow-sway-duration": `${flake.swayDuration}s`,
+      "--snow-sway-delay": `${flake.swayDelay}s`,
+      "--snow-spin": `${flake.spin}deg`,
+      ...(flake.kind !== "crystal"
+        ? {
+            width: `${flake.size}px`,
+            height: `${flake.size}px`,
+          }
+        : {}),
+    };
+
+    return (
+      <span key={flake.id} className="lumi-snow-flake-fall" style={fallStyle}>
+        <span
+          className={cn(
+            "lumi-snow-flake-sway",
+            flake.kind === "crystal" && "lumi-snow-crystal",
+            flake.kind === "puff" && "lumi-snow-puff",
+            flake.kind === "warm" && "lumi-snow-warm",
+            flake.blur && "blur-[1px]"
+          )}
+          style={swayStyle}
+        >
+          {flake.kind === "crystal" ? (
+            <SnowflakeCrystal size={flake.size} />
+          ) : null}
+        </span>
+      </span>
+    );
+  });
+}
+
+export function LumiSplashSnow({
+  positioning = "absolute",
+}: {
+  positioning?: "absolute" | "fixed";
+}) {
+  return (
+    <>
+      <div
+        aria-hidden="true"
+        className={cn(
+          "lumi-snow-layer pointer-events-none inset-0 z-[1] overflow-hidden",
+          positioning
+        )}
+      >
+        {renderSnowFlakes(BACK_FLAKES)}
+      </div>
+      <div
+        aria-hidden="true"
+        className={cn(
+          "lumi-snow-layer pointer-events-none inset-0 z-20 overflow-hidden",
+          positioning
+        )}
+      >
+        {renderSnowFlakes(FRONT_FLAKES)}
+      </div>
+    </>
+  );
+}
